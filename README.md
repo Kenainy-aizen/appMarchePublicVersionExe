@@ -26,6 +26,8 @@ SIGMPOffline.slnx
 │   ├── SIGMPOffline.Data/         # EF Core : AppDbContext, configs, repositories, migrations
 │   ├── SIGMPOffline.Services/     # Logique métier (modules PPM, DAO, Marché, Suivi, Dashboard, Backup)
 │   └── SIGMPOffline.Desktop/      # Avalonia : Views + ViewModels + DI
+├── installer/                     # Script NSIS, icône et notice de distribution
+├── scripts/                       # Publication Windows (exe, zip, installateur)
 └── tests/
     ├── SIGMPOffline.Domain.Tests/
     ├── SIGMPOffline.Data.Tests/
@@ -102,7 +104,7 @@ Cette valeur sert également d'identifiant au compte administrateur PRMP.
 Le fichier SQLite est stocké côté utilisateur :
 
 - Linux : `~/.local/share/SIGMPOffline/sigmp.db`
-- Windows : `%APPDATA%\SIGMPOffline\sigmp.db`
+- Windows : `%LOCALAPPDATA%\SIGMPOffline\sigmp.db`
 
 La variable d'environnement `SIGMP_CONNECTION` permet de forcer une autre chaîne
 de connexion (utile pour les tests).
@@ -133,6 +135,39 @@ de connexion (utile pour les tests).
 ```bash
 dotnet test
 ```
+
+## Publication Windows
+
+Un script unique produit les trois artefacts de distribution :
+
+```bash
+./scripts/build-windows.sh
+```
+
+| Fichier | Usage |
+| --- | --- |
+| `publish/win-x64/` | Version portable (dossier décompressé) |
+| `publish/SIGMPOffline-<version>-win-x64.zip` | Archive portable |
+| `publish/SIGMPOffline-<version>-Setup-win-x64.exe` | Installateur Windows |
+
+L'installateur (NSIS, voir `installer/SIGMPOffline.nsi`) :
+
+- installe l'application dans `Program Files\SIGMP Offline` pour tous les
+  utilisateurs ;
+- crée un raccourci **sur le Bureau** et un raccourci dans le **menu Démarrer**
+  (l'application apparaît donc dans la liste des applications et dans la
+  recherche Windows) ;
+- ajoute une entrée dans **Applications et fonctionnalités**, avec
+  désinstallation et mise à jour par réinstallation ;
+- conserve les données de `%LOCALAPPDATA%\SIGMPOffline` lors d'une mise à jour
+  ou d'une désinstallation.
+
+L'icône de l'application et des raccourcis est `Assets/sigmp.ico`, également
+embarquée dans l'exécutable via `ApplicationIcon`.
+
+Prérequis de publication : SDK .NET 9 et NSIS 3 (`makensis`). Si NSIS est
+installé dans un chemin non standard, exporter `NSISDIR` (dossier `share/nsis`)
+et éventuellement `MAKENSIS`.
 
 ## Migrations EF Core
 

@@ -1,0 +1,66 @@
+SIGMP Offline — version Windows 64 bits
+=======================================
+
+SIGMP Offline est une application de gestion des marchés publics conçue
+pour la PRMP. Elle fonctionne entièrement hors-ligne : aucune connexion
+Internet n'est nécessaire.
+
+Deux formats sont fournis
+-------------------------
+1. Installateur : SIGMPOffline-<version>-Setup-win-x64.exe
+   - Installation dans « Programmes » pour tous les utilisateurs.
+   - Raccourci sur le Bureau et dans le menu Démarrer (l'application
+     apparaît donc dans la liste des applications et dans la recherche
+     Windows).
+   - Désinstallation via « Applications et fonctionnalités ».
+
+2. Version portable : SIGMPOffline-<version>-win-x64.zip
+   - Aucune installation : décompressez le dossier où vous voulez.
+   - Double-cliquez sur SIGMPOffline.Desktop.exe.
+
+.NET n'a pas besoin d'être installé sur le poste : l'exécutable contient
+tout ce qu'il lui faut.
+
+Premier lancement
+-----------------
+1. Indiquez le nom du responsable PRMP.
+2. Indiquez le nom de la première province.
+3. Choisissez un mot de passe : le compte administrateur est créé.
+
+Où sont mes données ?
+---------------------
+%LOCALAPPDATA%\SIGMPOffline\sigmp.db
+(par exemple C:\Users\<nom>\AppData\Local\SIGMPOffline\sigmp.db)
+
+Toutes les provinces partagent ce fichier, mais les données sont isolées :
+un compte ne voit que les provinces auxquelles l'administrateur lui a donné
+accès. Utilisez l'écran « Sauvegarde » pour exporter ou restaurer la base.
+
+Les données ne sont jamais stockées dans le dossier d'installation : une
+désinstallation ou une mise à jour de l'application les conserve.
+
+Comptes et permissions
+----------------------
+La connexion demande un nom d'utilisateur, un mot de passe et une province.
+L'administrateur PRMP gère les comptes dans « Comptes & permissions » :
+création, modification, suppression et droit de consultation seule ou de
+modification, province par province.
+
+L'onglet « Historique » de cet écran conserve les connexions, les changements
+de province et toutes les créations, modifications et suppressions métier,
+avec l'auteur, la province, la date et l'objet concerné.
+
+Mise à jour
+-----------
+Lancez simplement l'installateur d'une version plus récente : la version
+précédente est remplacée et les données sont conservées.
+
+Configuration requise
+---------------------
+Windows 10 ou Windows 11, 64 bits.
+
+Remarque
+--------
+L'exécutable n'est pas signé numériquement : au premier lancement, Windows
+peut afficher un avertissement SmartScreen. Vérifiez que le fichier provient
+bien de la PRMP avant de l'exécuter.

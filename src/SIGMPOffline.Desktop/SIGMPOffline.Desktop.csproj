@@ -5,6 +5,8 @@
     <Nullable>enable</Nullable>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Icône de l'exécutable et des raccourcis créés par l'installateur. -->
+    <ApplicationIcon>Assets/sigmp.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>

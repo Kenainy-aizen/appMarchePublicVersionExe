@@ -6,7 +6,7 @@
         mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="720"
         x:Class="SIGMPOffline.Desktop.Views.MainWindow"
         x:DataType="vm:RootViewModel"
-        Icon="/Assets/avalonia-logo.ico"
+        Icon="/Assets/sigmp.ico"
         Width="1200" Height="720"
         MinWidth="{Binding LargeurMinimale}" MinHeight="{Binding HauteurMinimale}"
         Title="SIGMP Offline — Suivi des Marchés Publics">
