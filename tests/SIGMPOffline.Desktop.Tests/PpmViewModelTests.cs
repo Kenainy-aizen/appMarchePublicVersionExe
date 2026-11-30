@@ -68,4 +68,83 @@ public class PpmViewModelTests
         Assert.Equal(2, vm.DetailsFiltres.Count);
         Assert.False(vm.AucunResultatDetail);
     }
+
+    [Fact]
+    public void Recherche_detail_trouve_les_references_dao_et_marche()
+    {
+        var vm = Creer();
+        var detail = new PpmDetail
+        {
+            NumPPMDetail = "2026-010",
+            ObjetProjet = "Travaux divers",
+            MontantEstimatif = 500_000m
+        };
+        detail.Dossiers.Add(new DossierDao
+        {
+            RefDossier = "DOS-2026-010",
+            Marche = new Marche { RefMarche = "M-2026-010" }
+        });
+        vm.Details.Add(detail);
+
+        vm.RechercheDetail = "DOS-2026-010";
+        Assert.Single(vm.DetailsFiltres);
+
+        vm.RechercheDetail = "M-2026-010";
+        Assert.Single(vm.DetailsFiltres);
+
+        Assert.True(detail.EstAffecteeDao);
+        Assert.True(detail.EstDansMarche);
+        Assert.Equal("DOS-2026-010", detail.ReferencesDao);
+        Assert.Equal("M-2026-010", detail.ReferencesMarche);
+    }
+
+    [Fact]
+    public void Les_badges_d_affectation_demandent_la_bonne_navigation()
+    {
+        var vm = Creer();
+        var dossier = new DossierDao
+        {
+            RefDossier = "DOS-020",
+            Marche = new Marche { RefMarche = "M-020" }
+        };
+
+        string? dossierDemande = null;
+        string? marcheDemandee = null;
+        vm.DossierDemande += (_, refDossier) => dossierDemande = refDossier;
+        vm.MarcheDemandee += (_, refMarche) => marcheDemandee = refMarche;
+
+        vm.OuvrirDossierCommand.Execute(dossier);
+        vm.OuvrirMarcheCommand.Execute(dossier);
+
+        Assert.Equal("DOS-020", dossierDemande);
+        Assert.Equal("M-020", marcheDemandee);
+    }
+
+    [Fact]
+    public void Les_propositions_de_creation_demandent_le_bon_element()
+    {
+        var vm = Creer();
+        var ligne = new PpmDetail { NumPPMDetail = "2026-021", ObjetProjet = "Étude" };
+        var dossierSansMarche = new DossierDao { RefDossier = "DOS-021" };
+
+        string? ligneDemandee = null;
+        string? dossierDemande = null;
+        vm.CreationDossierDemandee += (_, numDetail) => ligneDemandee = numDetail;
+        vm.CreationMarcheDemandee += (_, refDossier) => dossierDemande = refDossier;
+
+        vm.CreerDossierCommand.Execute(ligne);
+        vm.CreerMarcheCommand.Execute(dossierSansMarche);
+
+        Assert.Equal("2026-021", ligneDemandee);
+        Assert.Equal("DOS-021", dossierDemande);
+
+        // Un dossier déjà lié à un marché ne propose pas de nouvelle création.
+        dossierDemande = null;
+        vm.CreerMarcheCommand.Execute(new DossierDao
+        {
+            RefDossier = "DOS-022",
+            Marche = new Marche { RefMarche = "M-022" }
+        });
+        Assert.Null(dossierDemande);
+    }
 }

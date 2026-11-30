@@ -264,10 +264,62 @@ public partial class MarcheViewModel : PageViewModelBase
         await ChargerAsync();
     }
 
+    /// <summary>
+    /// Ouvre le détail d'un marché depuis une autre page (navigation croisée DAO → Marché).
+    /// </summary>
+    public async Task OuvrirParReferenceAsync(string refMarche)
+    {
+        if (string.IsNullOrWhiteSpace(refMarche))
+        {
+            return;
+        }
+
+        var marche = TrouverMarche(refMarche);
+
+        // La page vient généralement d'être chargée par la navigation : on ne
+        // relance une lecture que si la référence n'est pas encore connue.
+        if (marche is null)
+        {
+            await ChargerAsync();
+            marche = TrouverMarche(refMarche);
+        }
+
+        if (marche is null)
+        {
+            Erreur = $"Le marché « {refMarche} » est introuvable.";
+            return;
+        }
+
+        await OuvrirMarche(marche);
+    }
+
+    private Marche? TrouverMarche(string refMarche)
+        => Marches.FirstOrDefault(
+            m => string.Equals(m.RefMarche, refMarche, StringComparison.OrdinalIgnoreCase));
+
     // ---------- Marchés ----------
 
     [RelayCommand]
-    private async Task NouveauMarche()
+    private Task NouveauMarche() => CreerMarcheAsync();
+
+    /// <summary>
+    /// Ouvre la création d'un marché pré-rempli avec le dossier DAO indiqué
+    /// (navigation croisée « Créer le marché » depuis le module DAO).
+    /// </summary>
+    public async Task CreerMarchePourDossierAsync(string refDossier)
+    {
+        if (!PeutModifier)
+        {
+            await _dialogues.InformerAsync(
+                "Création impossible",
+                "Le compte courant ne permet pas de créer un marché.");
+            return;
+        }
+
+        await CreerMarcheAsync(refDossier);
+    }
+
+    private async Task CreerMarcheAsync(string? refDossierInitial = null)
     {
         if (!PeutModifier)
         {
@@ -284,21 +336,35 @@ public partial class MarcheViewModel : PageViewModelBase
             return;
         }
 
+        if (!string.IsNullOrWhiteSpace(refDossierInitial)
+            && dossiers.All(d => !string.Equals(d.RefDossier, refDossierInitial, StringComparison.OrdinalIgnoreCase)))
+        {
+            await _dialogues.InformerAsync(
+                "Marché déjà rattaché",
+                $"Le dossier « {refDossierInitial} » est déjà associé à un marché.");
+            return;
+        }
+
         var titulaires = await ChargerTitulairesAsync(dossiers);
-        var dialogue = new MarcheDialogViewModel(dossiers, titulaires);
+        var dialogue = new MarcheDialogViewModel(dossiers, titulaires, null, refDossierInitial);
         if (!await _dialogues.AfficherAsync(dialogue))
         {
             return;
         }
 
         var marche = dialogue.VersEntite();
-        await ExecuterAsync(
-            () => _scopeRunner.ExecuterAsync<IMarcheService>(
-                service => service.CreerDepuisDossierAsync(marche)),
-            $"Le marché « {marche.RefMarche} » a été créé.");
-
-        await ChargerAsync();
-        MarcheSelectionne = Marches.FirstOrDefault(m => m.RefMarche == marche.RefMarche);
+        if (await ExecuterAsync(
+                () => _scopeRunner.ExecuterAsync<IMarcheService>(
+                    service => service.CreerDepuisDossierAsync(marche)),
+                $"Le marché « {marche.RefMarche} » a été créé."))
+        {
+            await ChargerAsync();
+            if (Marches.FirstOrDefault(m => m.RefMarche == marche.RefMarche) is { } cree)
+            {
+                MarcheSelectionne = cree;
+                EstEnVueDetail = true;
+            }
+        }
     }
 
     [RelayCommand]

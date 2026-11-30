@@ -56,6 +56,18 @@ public partial class PpmViewModel : PageViewModelBase
     /// <summary>Lignes du PPM sélectionné.</summary>
     public ObservableCollection<PpmDetail> Details { get; } = new();
 
+    /// <summary>Demande l'ouverture d'un dossier DAO depuis une ligne du PPM.</summary>
+    public event EventHandler<string>? DossierDemande;
+
+    /// <summary>Demande l'ouverture d'un marché depuis une ligne du PPM.</summary>
+    public event EventHandler<string>? MarcheDemandee;
+
+    /// <summary>Demande la création d'un dossier DAO pour une ligne du PPM.</summary>
+    public event EventHandler<string>? CreationDossierDemandee;
+
+    /// <summary>Demande la création d'un marché pour un dossier DAO.</summary>
+    public event EventHandler<string>? CreationMarcheDemandee;
+
     [ObservableProperty] private string _recherchePpm = string.Empty;
     [ObservableProperty] private string _exerciceFiltre = "Tous";
 
@@ -282,6 +294,56 @@ public partial class PpmViewModel : PageViewModelBase
         Erreur = null;
         Message = null;
         await ChargerAsync();
+    }
+
+    // ---------- Navigation croisée PPM → DAO / Marché ----------
+
+    /// <summary>Ouvre le dossier DAO cliqué dans la colonne « Affectation ».</summary>
+    [RelayCommand]
+    private void OuvrirDossier(DossierDao? dossier)
+    {
+        if (dossier is null)
+        {
+            return;
+        }
+
+        DossierDemande?.Invoke(this, dossier.RefDossier);
+    }
+
+    /// <summary>Ouvre le marché cliqué dans la colonne « Affectation ».</summary>
+    [RelayCommand]
+    private void OuvrirMarche(DossierDao? dossier)
+    {
+        if (dossier?.Marche is not { } marche)
+        {
+            return;
+        }
+
+        MarcheDemandee?.Invoke(this, marche.RefMarche);
+    }
+
+    /// <summary>Propose de créer un dossier DAO pour une ligne non affectée.</summary>
+    [RelayCommand]
+    private void CreerDossier(PpmDetail? detail)
+    {
+        if (detail is null)
+        {
+            return;
+        }
+
+        CreationDossierDemandee?.Invoke(this, detail.NumPPMDetail);
+    }
+
+    /// <summary>Propose de créer le marché d'un dossier DAO qui n'en a pas encore.</summary>
+    [RelayCommand]
+    private void CreerMarche(DossierDao? dossier)
+    {
+        if (dossier is null || dossier.Marche is not null)
+        {
+            return;
+        }
+
+        CreationMarcheDemandee?.Invoke(this, dossier.RefDossier);
     }
 
     // ---------- En-tête ----------
@@ -567,6 +629,8 @@ public partial class PpmViewModel : PageViewModelBase
             || Contient(detail.Comptes, recherche)
             || Contient(detail.ResponsableProcedure, recherche)
             || Contient(detail.ServicesBeneficiairesResume, recherche)
+            || Contient(detail.ReferencesDao, recherche)
+            || Contient(detail.ReferencesMarche, recherche)
             || Contient(detail.MontantEstimatif.ToString("N0"), recherche)
             || Contient(detail.MontantEstimatif.ToString("0"), recherche)
             || Contient(detail.DateLancementPrevue?.ToString("dd/MM/yyyy"), recherche)

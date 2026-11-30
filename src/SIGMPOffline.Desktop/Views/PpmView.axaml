@@ -245,9 +245,6 @@
                             IsEnabled="{Binding PeutAgir}" Margin="0,0,8,8" />
                     <Button Content="Enregistrer une mise à jour"
                             Command="{Binding EnregistrerMiseAJourCommand}"
-                            IsEnabled="{Binding PeutAgir}" Margin="0,0,8,8" />
-                    <Button Content="Ajouter une ligne"
-                            Command="{Binding AjouterDetailCommand}" Classes="accent"
                             IsEnabled="{Binding PeutAgir}" Margin="0,0,0,8" />
                 </WrapPanel>
             </Grid>
@@ -310,10 +307,15 @@
 
                     <Border Classes="card">
                         <DockPanel>
-                            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
-                                <TextBlock Classes="section-title" Text="Lignes de passation" />
+                            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto"
+                                  ColumnSpacing="12" Margin="0,0,0,10">
+                                <TextBlock Classes="section-title" Text="Lignes de passation"
+                                           VerticalAlignment="Center" />
                                 <TextBlock Grid.Column="1" Classes="legende" VerticalAlignment="Center"
                                            Text="{Binding NombreLignesFiltrees, StringFormat='{}{0} ligne(s) affichée(s)'}" />
+                                <Button Grid.Column="2" Content="Ajouter une ligne"
+                                        Command="{Binding AjouterDetailCommand}" Classes="accent"
+                                        IsEnabled="{Binding PeutAgir}" />
                             </Grid>
 
                             <Border DockPanel.Dock="Top" Classes="empty-state"
@@ -354,20 +356,21 @@
                             </Border>
 
                             <Border DockPanel.Dock="Top" Classes="list-header">
-                                <Grid ColumnDefinitions="150,*,150,190,150,88" ColumnSpacing="8">
+                                <Grid ColumnDefinitions="150,*,150,190,190,150,88" ColumnSpacing="8">
                                     <TextBlock Grid.Column="0" Text="Nature du marché" />
                                     <TextBlock Grid.Column="1" Text="Objet et détails" />
                                     <TextBlock Grid.Column="2" Text="Mode de passation" />
                                     <TextBlock Grid.Column="3" Text="Dates prévisionnelles" />
-                                    <TextBlock Grid.Column="4" Text="Montant estimatif" HorizontalAlignment="Right" />
-                                    <TextBlock Grid.Column="5" Text="Actions" HorizontalAlignment="Center" />
+                                    <TextBlock Grid.Column="4" Text="Affectation" />
+                                    <TextBlock Grid.Column="5" Text="Montant estimatif" HorizontalAlignment="Right" />
+                                    <TextBlock Grid.Column="6" Text="Actions" HorizontalAlignment="Center" />
                                 </Grid>
                             </Border>
 
                             <ListBox ItemsSource="{Binding DetailsFiltres}" SelectedItem="{Binding DetailSelectionne}">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate x:DataType="ent:PpmDetail">
-                                        <Grid ColumnDefinitions="150,*,150,190,150,88" ColumnSpacing="8"
+                                        <Grid ColumnDefinitions="150,*,150,190,190,150,88" ColumnSpacing="8"
                                               MinHeight="64" VerticalAlignment="Center">
                                             <Border Grid.Column="0" Classes="badge info"
                                                     HorizontalAlignment="Left" VerticalAlignment="Center">
@@ -415,11 +418,62 @@
                                                 </TextBlock>
                                             </StackPanel>
 
-                                            <TextBlock Grid.Column="4" FontWeight="SemiBold"
+                                            <StackPanel Grid.Column="4" Spacing="4" VerticalAlignment="Center">
+                                                <Button Classes="badge-link" HorizontalAlignment="Left"
+                                                        IsVisible="{Binding !EstAffecteeDao}"
+                                                        IsEnabled="{Binding $parent[UserControl].DataContext.PeutAgir}"
+                                                        ToolTip.Tip="Créer un dossier DAO pour cette ligne"
+                                                        Command="{Binding $parent[UserControl].DataContext.CreerDossierCommand}"
+                                                        CommandParameter="{Binding}">
+                                                    <Border Classes="badge warning">
+                                                        <TextBlock Text="Créer le DAO" />
+                                                    </Border>
+                                                </Button>
+
+                                                <ItemsControl ItemsSource="{Binding Dossiers}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="ent:DossierDao">
+                                                            <StackPanel Spacing="3" Margin="0,0,0,2">
+                                                                <Button Classes="badge-link" HorizontalAlignment="Left"
+                                                                        ToolTip.Tip="Ouvrir ce dossier DAO"
+                                                                        Command="{Binding $parent[UserControl].DataContext.OuvrirDossierCommand}"
+                                                                        CommandParameter="{Binding}">
+                                                                    <Border Classes="badge info">
+                                                                        <TextBlock Text="{Binding RefDossier, StringFormat='DAO : {0}'}"
+                                                                                   TextWrapping="Wrap" />
+                                                                    </Border>
+                                                                </Button>
+                                                                <Button Classes="badge-link" HorizontalAlignment="Left"
+                                                                        IsVisible="{Binding !EstLieAuMarche}"
+                                                                        IsEnabled="{Binding $parent[UserControl].DataContext.PeutAgir}"
+                                                                        ToolTip.Tip="Créer le marché de ce dossier"
+                                                                        Command="{Binding $parent[UserControl].DataContext.CreerMarcheCommand}"
+                                                                        CommandParameter="{Binding}">
+                                                                    <Border Classes="badge warning">
+                                                                        <TextBlock Text="Créer le marché" />
+                                                                    </Border>
+                                                                </Button>
+                                                                <Button Classes="badge-link" HorizontalAlignment="Left"
+                                                                        IsVisible="{Binding EstLieAuMarche}"
+                                                                        ToolTip.Tip="Ouvrir ce marché"
+                                                                        Command="{Binding $parent[UserControl].DataContext.OuvrirMarcheCommand}"
+                                                                        CommandParameter="{Binding}">
+                                                                    <Border Classes="badge success">
+                                                                        <TextBlock Text="{Binding ReferenceMarche, StringFormat='Marché : {0}'}"
+                                                                                   TextWrapping="Wrap" />
+                                                                    </Border>
+                                                                </Button>
+                                                            </StackPanel>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+
+                                            <TextBlock Grid.Column="5" FontWeight="SemiBold"
                                                        Text="{Binding MontantEstimatif, StringFormat='{}{0:N0} Ar'}"
                                                        HorizontalAlignment="Right" VerticalAlignment="Center" />
 
-                                            <StackPanel Grid.Column="5" Orientation="Horizontal"
+                                            <StackPanel Grid.Column="6" Orientation="Horizontal"
                                                         HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
                                                 <Button Classes="icon row-action modify"
                                                         ToolTip.Tip="Modifier la ligne"

@@ -12,8 +12,11 @@ public class PpmRepository : Repository<PpmEntete>, IPpmRepository
     /// <inheritdoc />
     public async Task<PpmEntete?> GetWithDetailsAsync(string numPpm, CancellationToken cancellationToken = default)
         => await Set
+            // Plusieurs collections sous Details : une requête séparée évite le produit cartésien.
+            .AsSplitQuery()
             .Include(x => x.Details)
                 .ThenInclude(x => x.Dossiers)
+                .ThenInclude(x => x.Marche)
             .Include(x => x.Details)
                 .ThenInclude(x => x.Beneficiaires)
             .Include(x => x.Province)

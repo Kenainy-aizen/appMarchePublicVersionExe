@@ -51,6 +51,22 @@ public class PpmDetail
     public string? ServicesBeneficiairesResume
         => Beneficiaires.Count == 0 ? null : string.Join(", ", Beneficiaires.Select(b => b.Service));
 
+    /// <summary>Vrai si la ligne est utilisée par au moins un dossier DAO.</summary>
+    public bool EstAffecteeDao => Dossiers.Count > 0;
+
+    /// <summary>Vrai si un dossier DAO issu de cette ligne a donné lieu à un marché.</summary>
+    public bool EstDansMarche => Dossiers.Any(dossier => dossier.Marche is not null);
+
+    /// <summary>Références des dossiers DAO liés à cette ligne, pour l'affichage.</summary>
+    public string ReferencesDao
+        => string.Join(", ", Dossiers.Select(dossier => dossier.RefDossier));
+
+    /// <summary>Références des marchés issus de cette ligne, pour l'affichage.</summary>
+    public string ReferencesMarche
+        => string.Join(", ", Dossiers
+            .Where(dossier => dossier.Marche is not null)
+            .Select(dossier => dossier.Marche!.RefMarche));
+
     /// <summary>En-tête parent.</summary>
     public PpmEntete? Entete { get; set; }
 

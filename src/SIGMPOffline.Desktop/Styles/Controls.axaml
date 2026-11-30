@@ -522,6 +522,22 @@
         <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
     </Style>
 
+    <!-- Badge cliquable : même rendu qu'un badge, avec curseur main et survol souligné. -->
+    <Style Selector="Button.badge-link">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.badge-link /template/ ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.badge-link:pointerover TextBlock">
+        <Setter Property="TextDecorations" Value="Underline" />
+    </Style>
+
     <!-- =========================================================
          BARRE LATÉRALE (typographie sur fond sombre)
          ========================================================= -->

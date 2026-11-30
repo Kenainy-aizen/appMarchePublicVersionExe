@@ -14,6 +14,14 @@ public class DialoguesDaoTests
     ];
 
     [Fact]
+    public void DossierDao_preselectionne_la_ligne_demandee()
+    {
+        var vm = new DossierDaoDialogViewModel(Lignes(), null, "D-2");
+
+        Assert.Equal("D-2", vm.LigneSelectionnee?.NumPPMDetail);
+    }
+
+    [Fact]
     public void DossierDao_refuse_une_reference_vide()
     {
         var vm = new DossierDaoDialogViewModel(Lignes()) { RefDossier = "  ", ObjetDossier = "Objet" };

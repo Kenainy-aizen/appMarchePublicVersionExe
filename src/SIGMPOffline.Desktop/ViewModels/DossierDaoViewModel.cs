@@ -43,6 +43,12 @@ public partial class DossierDaoViewModel : PageViewModelBase
     /// <inheritdoc />
     public override string Titre => "DAO & Attribution";
 
+    /// <summary>Demande la navigation vers le marché issu du dossier ouvert.</summary>
+    public event EventHandler<string>? MarcheDemandee;
+
+    /// <summary>Demande la création du marché du dossier ouvert (dossier non rattaché).</summary>
+    public event EventHandler<string>? CreationMarcheDemandee;
+
     /// <summary>Dossiers d'appel d'offres.</summary>
     public ObservableCollection<DossierDao> Dossiers { get; } = new();
 
@@ -83,6 +89,9 @@ public partial class DossierDaoViewModel : PageViewModelBase
     [NotifyPropertyChangedFor(nameof(LignePpmAffichee))]
     [NotifyPropertyChangedFor(nameof(CoutCahierAffiche))]
     [NotifyPropertyChangedFor(nameof(CautionAffichee))]
+    [NotifyPropertyChangedFor(nameof(AUnMarcheLie))]
+    [NotifyPropertyChangedFor(nameof(MarcheAffichee))]
+    [NotifyPropertyChangedFor(nameof(PeutCreerMarche))]
     private DossierDao? _dossierSelectionne;
 
     /// <summary>
@@ -158,6 +167,15 @@ public partial class DossierDaoViewModel : PageViewModelBase
     /// <summary>Montant de la caution de soumission formaté en Ariary.</summary>
     public string CautionAffichee
         => $"{(DossierSelectionne?.MontantCaution ?? 0m):N0} Ar";
+
+    /// <summary>Vrai si un marché a été créé à partir du dossier ouvert.</summary>
+    public bool AUnMarcheLie => DossierSelectionne?.Marche is not null;
+
+    /// <summary>Référence du marché lié au dossier ouvert, pour l'affichage.</summary>
+    public string MarcheAffichee => DossierSelectionne?.Marche?.RefMarche ?? "Aucun marché";
+
+    /// <summary>Vrai si le dossier ouvert n'a pas encore de marché et peut en recevoir un.</summary>
+    public bool PeutCreerMarche => DossierSelectionne is not null && DossierSelectionne.Marche is null;
 
     /// <inheritdoc />
     [RelayCommand]
@@ -265,10 +283,91 @@ public partial class DossierDaoViewModel : PageViewModelBase
         await ChargerAsync();
     }
 
+    /// <summary>
+    /// Ouvre le détail d'un dossier depuis une autre page (navigation croisée PPM → DAO).
+    /// </summary>
+    public async Task OuvrirParReferenceAsync(string refDossier)
+    {
+        if (string.IsNullOrWhiteSpace(refDossier))
+        {
+            return;
+        }
+
+        var dossier = TrouverDossier(refDossier);
+
+        // La page vient généralement d'être chargée par la navigation : on ne
+        // relance une lecture que si la référence n'est pas encore connue.
+        if (dossier is null)
+        {
+            await ChargerAsync();
+            dossier = TrouverDossier(refDossier);
+        }
+
+        if (dossier is null)
+        {
+            Erreur = $"Le dossier « {refDossier} » est introuvable.";
+            return;
+        }
+
+        await OuvrirDossier(dossier);
+    }
+
+    private DossierDao? TrouverDossier(string refDossier)
+        => Dossiers.FirstOrDefault(
+            d => string.Equals(d.RefDossier, refDossier, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// « Ouvrir le marché » : demande la navigation vers le marché issu du dossier.
+    /// Le dossier peut être fourni (clic sur une ligne de la liste) ou pris dans le détail.
+    /// </summary>
+    [RelayCommand]
+    private void OuvrirMarche(DossierDao? dossierSelectionne)
+    {
+        var dossier = dossierSelectionne ?? DossierSelectionne;
+        if (dossier?.Marche is not { } marche)
+        {
+            return;
+        }
+
+        MarcheDemandee?.Invoke(this, marche.RefMarche);
+    }
+
+    /// <summary>« Créer le marché » : propose de formaliser un marché pour un dossier non rattaché.</summary>
+    [RelayCommand]
+    private void CreerMarche(DossierDao? dossierSelectionne)
+    {
+        var dossier = dossierSelectionne ?? DossierSelectionne;
+        if (dossier is null || dossier.Marche is not null)
+        {
+            return;
+        }
+
+        CreationMarcheDemandee?.Invoke(this, dossier.RefDossier);
+    }
+
     // ---------- Dossiers ----------
 
     [RelayCommand]
-    private async Task NouveauDossier()
+    private Task NouveauDossier() => CreerDossierAsync();
+
+    /// <summary>
+    /// Ouvre la création d'un dossier pré-rempli avec la ligne PPM indiquée
+    /// (navigation croisée « Créer le DAO » depuis le module PPM).
+    /// </summary>
+    public async Task CreerDossierPourLignePpmAsync(string numPpmDetail)
+    {
+        if (!PeutModifier)
+        {
+            await _dialogues.InformerAsync(
+                "Création impossible",
+                "Le compte courant ne permet pas de créer un dossier.");
+            return;
+        }
+
+        await CreerDossierAsync(numPpmDetail);
+    }
+
+    private async Task CreerDossierAsync(string? numPpmDetailInitial = null)
     {
         if (!PeutModifier)
         {
@@ -284,19 +383,32 @@ public partial class DossierDaoViewModel : PageViewModelBase
             return;
         }
 
-        var dialogue = new DossierDaoDialogViewModel(lignes);
+        if (!string.IsNullOrWhiteSpace(numPpmDetailInitial)
+            && lignes.All(l => !string.Equals(l.NumPPMDetail, numPpmDetailInitial, StringComparison.OrdinalIgnoreCase)))
+        {
+            await _dialogues.InformerAsync(
+                "Ligne de PPM introuvable",
+                $"La ligne « {numPpmDetailInitial} » n'existe plus dans le PPM.");
+            return;
+        }
+
+        var dialogue = new DossierDaoDialogViewModel(lignes, null, numPpmDetailInitial);
         if (!await _dialogues.AfficherAsync(dialogue))
         {
             return;
         }
 
         var dossier = dialogue.VersEntite();
-        await ExecuterAsync(
-            () => _scopeRunner.ExecuterAsync<IDossierDaoService>(service => service.CreerAsync(dossier)),
-            $"Le dossier « {dossier.RefDossier} » a été créé.");
-
-        await ChargerAsync();
-        DossierSelectionne = Dossiers.FirstOrDefault(d => d.RefDossier == dossier.RefDossier);
+        if (await ExecuterAsync(
+                () => _scopeRunner.ExecuterAsync<IDossierDaoService>(service => service.CreerAsync(dossier)),
+                $"Le dossier « {dossier.RefDossier} » a été créé."))
+        {
+            await ChargerAsync();
+            if (TrouverDossier(dossier.RefDossier) is { } cree)
+            {
+                await OuvrirDossier(cree);
+            }
+        }
     }
 
     [RelayCommand]
@@ -624,6 +736,17 @@ public partial class DossierDaoViewModel : PageViewModelBase
 
             var dossier = await _scopeRunner.ExecuterAsync<IDossierDaoService, DossierDao>(
                 service => service.ObtenirAsync(refDossier));
+
+            // Le dossier rechargé fait foi pour le marché lié éventuel
+            // (il a pu être créé ou supprimé depuis le module Marchés).
+            if (DossierSelectionne is { } selectionne
+                && string.Equals(selectionne.RefDossier, dossier.RefDossier, StringComparison.OrdinalIgnoreCase))
+            {
+                selectionne.Marche = dossier.Marche;
+                OnPropertyChanged(nameof(AUnMarcheLie));
+                OnPropertyChanged(nameof(MarcheAffichee));
+                OnPropertyChanged(nameof(PeutCreerMarche));
+            }
 
             foreach (var ligne in LignesDao.Numeroter(dossier.Candidats))
             {

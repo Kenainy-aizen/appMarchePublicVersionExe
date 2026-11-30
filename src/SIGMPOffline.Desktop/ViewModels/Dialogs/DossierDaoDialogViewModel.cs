@@ -8,10 +8,15 @@ public partial class DossierDaoDialogViewModel : DialogViewModelBase
 {
     private readonly bool _creation;
 
-    /// <summary>Crée le formulaire. <paramref name="existant"/> vaut <c>null</c> pour une création.</summary>
+    /// <summary>
+    /// Crée le formulaire. <paramref name="existant"/> vaut <c>null</c> pour une création.
+    /// <paramref name="numPpmDetailInitial"/> présélectionne une ligne à la création
+    /// (par exemple lors d'un lancement depuis le module PPM).
+    /// </summary>
     public DossierDaoDialogViewModel(
         IReadOnlyList<OptionLignePpm> lignes,
-        DossierDao? existant = null)
+        DossierDao? existant = null,
+        string? numPpmDetailInitial = null)
     {
         Lignes = lignes ?? throw new ArgumentNullException(nameof(lignes));
         _creation = existant is null;
@@ -25,7 +30,7 @@ public partial class DossierDaoDialogViewModel : DialogViewModelBase
         _coutCahierCharges = existant?.CoutCahierCharges ?? 0m;
         _montantCaution = existant?.MontantCaution ?? 0m;
 
-        var numLigne = existant?.NumPPMDetail;
+        var numLigne = existant?.NumPPMDetail ?? numPpmDetailInitial;
         _ligneSelectionnee = Lignes.FirstOrDefault(l => l.NumPPMDetail == numLigne)
             ?? Lignes.FirstOrDefault();
     }

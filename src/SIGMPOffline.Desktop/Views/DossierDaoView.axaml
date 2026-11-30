@@ -150,20 +150,21 @@
                             </Border>
 
                             <Border DockPanel.Dock="Top" Classes="list-header">
-                                <Grid ColumnDefinitions="120,*,110,80,90,128" ColumnSpacing="8">
+                                <Grid ColumnDefinitions="120,*,110,80,90,130,128" ColumnSpacing="8">
                                     <TextBlock Grid.Column="0" Text="Réf. dossier" />
                                     <TextBlock Grid.Column="1" Text="Objet et ligne PPM" />
                                     <TextBlock Grid.Column="2" Text="Créé le" />
                                     <TextBlock Grid.Column="3" Text="Candidats" HorizontalAlignment="Right" />
                                     <TextBlock Grid.Column="4" Text="Acheteurs" HorizontalAlignment="Right" />
-                                    <TextBlock Grid.Column="5" Text="Actions" HorizontalAlignment="Center" />
+                                    <TextBlock Grid.Column="5" Text="Marché" HorizontalAlignment="Center" />
+                                    <TextBlock Grid.Column="6" Text="Actions" HorizontalAlignment="Center" />
                                 </Grid>
                             </Border>
 
                             <ListBox ItemsSource="{Binding DossiersFiltres}" SelectedItem="{Binding DossierListeSelectionne}">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate x:DataType="ent:DossierDao">
-                                        <Grid ColumnDefinitions="120,*,110,80,90,128" ColumnSpacing="8"
+                                        <Grid ColumnDefinitions="120,*,110,80,90,130,128" ColumnSpacing="8"
                                               MinHeight="56" VerticalAlignment="Center">
                                             <TextBlock Grid.Column="0" Classes="dossier-number"
                                                        Text="{Binding RefDossier}"
@@ -184,7 +185,26 @@
                                                        HorizontalAlignment="Right" VerticalAlignment="Center" />
                                             <TextBlock Grid.Column="4" Text="{Binding Acheteurs.Count}"
                                                        HorizontalAlignment="Right" VerticalAlignment="Center" />
-                                            <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="4"
+                                            <Button Grid.Column="5" Classes="badge-link"
+                                                    IsVisible="{Binding EstLieAuMarche}"
+                                                    ToolTip.Tip="Ouvrir ce marché"
+                                                    Command="{Binding $parent[UserControl].DataContext.OuvrirMarcheCommand}"
+                                                    CommandParameter="{Binding}">
+                                                <Border Classes="badge success">
+                                                    <TextBlock Text="{Binding ReferenceMarche}" />
+                                                </Border>
+                                            </Button>
+                                            <Button Grid.Column="5" Classes="badge-link"
+                                                    IsVisible="{Binding !EstLieAuMarche}"
+                                                    IsEnabled="{Binding $parent[UserControl].DataContext.PeutAgir}"
+                                                    ToolTip.Tip="Créer un marché pour ce dossier"
+                                                    Command="{Binding $parent[UserControl].DataContext.CreerMarcheCommand}"
+                                                    CommandParameter="{Binding}">
+                                                <Border Classes="badge warning">
+                                                    <TextBlock Text="Créer" />
+                                                </Border>
+                                            </Button>
+                                            <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="4"
                                                         HorizontalAlignment="Center" VerticalAlignment="Center">
                                                 <Button Classes="icon row-action modify"
                                                         ToolTip.Tip="Ouvrir ce dossier (candidats et acheteurs)"
@@ -232,18 +252,21 @@
                                TextWrapping="Wrap" />
                 </StackPanel>
                 <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top"
-                           MaxWidth="620" HorizontalAlignment="Right">
+                           MaxWidth="680" HorizontalAlignment="Right">
+                    <Button Content="Ouvrir le marché"
+                            Command="{Binding OuvrirMarcheCommand}"
+                            CommandParameter="{Binding DossierSelectionne}" Classes="ghost"
+                            IsVisible="{Binding AUnMarcheLie}" Margin="0,0,8,8" />
+                    <Button Content="Créer le marché"
+                            Command="{Binding CreerMarcheCommand}"
+                            CommandParameter="{Binding DossierSelectionne}" Classes="accent"
+                            IsVisible="{Binding PeutCreerMarche}"
+                            IsEnabled="{Binding PeutAgir}" Margin="0,0,8,8" />
                     <Button Content="Modifier le dossier"
                             Command="{Binding ModifierDossierCommand}" Classes="ghost"
                             IsEnabled="{Binding PeutAgir}" Margin="0,0,8,8" />
                     <Button Content="Supprimer ce dossier"
                             Command="{Binding SupprimerDossierCommand}" Classes="danger"
-                            IsEnabled="{Binding PeutAgir}" Margin="0,0,8,8" />
-                    <Button Content="Ajouter un candidat"
-                            Command="{Binding AjouterCandidatCommand}"
-                            IsEnabled="{Binding PeutAgir}" Margin="0,0,8,8" />
-                    <Button Content="Ajouter un acheteur"
-                            Command="{Binding AjouterAcheteurCommand}" Classes="accent"
                             IsEnabled="{Binding PeutAgir}" Margin="0,0,0,8" />
                 </WrapPanel>
             </Grid>
@@ -252,7 +275,7 @@
                 <StackPanel Spacing="14" Margin="0,0,12,0">
 
                     <Border Classes="panel">
-                        <Grid ColumnDefinitions="2*,*,*,*" ColumnSpacing="16">
+                        <Grid ColumnDefinitions="2*,2*,*,*,Auto" ColumnSpacing="16">
                             <StackPanel Grid.Column="0" Spacing="2">
                                 <TextBlock Classes="field-label" Text="Ligne de PPM" />
                                 <TextBlock Text="{Binding LignePpmAffichee}"
@@ -270,6 +293,22 @@
                             <StackPanel Grid.Column="3" Spacing="2">
                                 <TextBlock Classes="field-label" Text="Caution de soumission" />
                                 <TextBlock Text="{Binding CautionAffichee}" FontWeight="SemiBold" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="4" Spacing="2">
+                                <TextBlock Classes="field-label" Text="Marché lié" />
+                                <Button Classes="badge-link" HorizontalAlignment="Left"
+                                        IsVisible="{Binding AUnMarcheLie}"
+                                        ToolTip.Tip="Ouvrir ce marché"
+                                        Command="{Binding OuvrirMarcheCommand}"
+                                        CommandParameter="{Binding DossierSelectionne}">
+                                    <Border Classes="badge success">
+                                        <TextBlock Text="{Binding MarcheAffichee}" />
+                                    </Border>
+                                </Button>
+                                <Border Classes="badge" HorizontalAlignment="Left"
+                                        IsVisible="{Binding !AUnMarcheLie}">
+                                    <TextBlock Text="Aucun" />
+                                </Border>
                             </StackPanel>
                         </Grid>
                     </Border>
@@ -306,23 +345,35 @@
 
                     <Border Classes="card">
                         <DockPanel>
-                            <TextBlock DockPanel.Dock="Top" Classes="section-title"
-                                       Text="Candidats et acheteurs" Margin="0,0,0,10" />
+                            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto"
+                                  ColumnSpacing="8" Margin="0,0,0,10">
+                                <TextBlock Classes="section-title" Text="Candidats et acheteurs"
+                                           VerticalAlignment="Center" />
+                                <Button Grid.Column="1" Content="Ajouter un candidat" Classes="accent"
+                                        Command="{Binding AjouterCandidatCommand}">
+                                    <Button.IsEnabled>
+                                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                            <Binding Path="PeutAgir" />
+                                            <Binding Path="AUnDossier" />
+                                        </MultiBinding>
+                                    </Button.IsEnabled>
+                                </Button>
+                                <Button Grid.Column="2" Content="Ajouter un acheteur" Classes="accent"
+                                        Command="{Binding AjouterAcheteurCommand}">
+                                    <Button.IsEnabled>
+                                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                            <Binding Path="PeutAgir" />
+                                            <Binding Path="AUnDossier" />
+                                        </MultiBinding>
+                                    </Button.IsEnabled>
+                                </Button>
+                            </Grid>
 
                             <TabControl>
                                 <TabItem Header="Candidats">
                                     <DockPanel>
                                         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal"
                                                     Spacing="8" Margin="0,10,0,10">
-                                            <Button Content="Ajouter un candidat"
-                                                    Command="{Binding AjouterCandidatCommand}" Classes="accent">
-                                                <Button.IsEnabled>
-                                                    <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                                        <Binding Path="PeutAgir" />
-                                                        <Binding Path="AUnDossier" />
-                                                    </MultiBinding>
-                                                </Button.IsEnabled>
-                                            </Button>
                                             <Button Content="Désigner retenu"
                                                     Command="{Binding DesignerRetenuCommand}">
                                                 <Button.IsEnabled>
@@ -422,19 +473,6 @@
 
                                 <TabItem Header="Acheteurs">
                                     <DockPanel>
-                                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal"
-                                                    Spacing="8" Margin="0,10,0,10">
-                                            <Button Content="Ajouter un acheteur"
-                                                    Command="{Binding AjouterAcheteurCommand}" Classes="accent">
-                                                <Button.IsEnabled>
-                                                    <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                                        <Binding Path="PeutAgir" />
-                                                        <Binding Path="AUnDossier" />
-                                                    </MultiBinding>
-                                                </Button.IsEnabled>
-                                            </Button>
-                                        </StackPanel>
-
                                         <Border DockPanel.Dock="Top" Classes="empty-state"
                                                 IsVisible="{Binding !NombreAcheteurs}">
                                             <StackPanel Spacing="10" HorizontalAlignment="Center">

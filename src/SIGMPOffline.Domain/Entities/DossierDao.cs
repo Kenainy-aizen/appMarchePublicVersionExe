@@ -43,4 +43,10 @@ public class DossierDao : IProvinceScoped
 
     /// <summary>Marché issu de ce dossier (0 ou 1).</summary>
     public Marche? Marche { get; set; }
+
+    /// <summary>Vrai si un marché a été créé à partir de ce dossier.</summary>
+    public bool EstLieAuMarche => Marche is not null;
+
+    /// <summary>Référence du marché issu de ce dossier, pour l'affichage.</summary>
+    public string? ReferenceMarche => Marche?.RefMarche;
 }

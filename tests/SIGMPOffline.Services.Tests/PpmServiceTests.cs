@@ -277,4 +277,45 @@ public class PpmServiceTests
         await Assert.ThrowsAsync<EntityNotFoundException>(
             () => service.SupprimerDetailAsync("PPM-2026", "ABSENT"));
     }
+
+    [Fact]
+    public async Task ObtenirAsync_charge_les_dao_et_les_marches_des_lignes()
+    {
+        await using var db = await TestDatabase.CreateAsync();
+        await GraphSeeder.SeedMarcheAsync(db, "M-001");
+        var service = new PpmService(db.UnitOfWork);
+
+        // Force une lecture réelle depuis la base, avec les inclusions.
+        db.UnitOfWork.DetacherTout();
+        var entete = await service.ObtenirAsync("PPM-M-001");
+        var ligne = Assert.Single(entete.Details);
+
+        Assert.True(ligne.EstAffecteeDao);
+        Assert.True(ligne.EstDansMarche);
+        Assert.Equal("DOS-M-001", ligne.ReferencesDao);
+        Assert.Equal("M-001", ligne.ReferencesMarche);
+    }
+
+    [Fact]
+    public async Task Une_ligne_sans_dao_reste_non_affectee()
+    {
+        await using var db = await TestDatabase.CreateAsync();
+        var service = new PpmService(db.UnitOfWork);
+        await service.CreerAsync(NouvelEntete());
+        await service.AjouterDetailAsync("PPM-2026", new PpmDetail
+        {
+            NumPPMDetail = "D-LIBRE",
+            ObjetProjet = "Ligne sans dossier",
+            MontantEstimatif = 100m
+        });
+
+        db.UnitOfWork.DetacherTout();
+        var entete = await service.ObtenirAsync("PPM-2026");
+        var ligne = Assert.Single(entete.Details);
+
+        Assert.False(ligne.EstAffecteeDao);
+        Assert.False(ligne.EstDansMarche);
+        Assert.Empty(ligne.ReferencesDao);
+        Assert.Empty(ligne.ReferencesMarche);
+    }
 }

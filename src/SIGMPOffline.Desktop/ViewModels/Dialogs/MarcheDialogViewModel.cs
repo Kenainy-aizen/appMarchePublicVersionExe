@@ -15,11 +15,14 @@ public partial class MarcheDialogViewModel : DialogViewModelBase
     /// <summary>
     /// Crée le formulaire. <paramref name="existant"/> vaut <c>null</c> pour une création.
     /// <paramref name="titulairesParDossier"/> fournit les acheteurs titulaires possibles par dossier.
+    /// <paramref name="refDossierInitial"/> présélectionne un dossier à la création
+    /// (par exemple lors d'un lancement depuis le module DAO).
     /// </summary>
     public MarcheDialogViewModel(
         IReadOnlyList<OptionDossier> dossiers,
         IReadOnlyDictionary<string, IReadOnlyList<OptionTitulaire>> titulairesParDossier,
-        Marche? existant = null)
+        Marche? existant = null,
+        string? refDossierInitial = null)
     {
         Dossiers = dossiers ?? throw new ArgumentNullException(nameof(dossiers));
         _titulairesParDossier = titulairesParDossier ?? throw new ArgumentNullException(nameof(titulairesParDossier));
@@ -31,7 +34,8 @@ public partial class MarcheDialogViewModel : DialogViewModelBase
         _montantTTC = existant?.MontantTTC ?? 0m;
         _delaiExecutionJours = existant?.DelaiExecutionJours ?? 0;
 
-        _dossierSelectionne = Dossiers.FirstOrDefault(d => d.RefDossier == existant?.RefDossier)
+        var refDossierCible = existant?.RefDossier ?? refDossierInitial;
+        _dossierSelectionne = Dossiers.FirstOrDefault(d => d.RefDossier == refDossierCible)
             ?? Dossiers.FirstOrDefault();
 
         RafraichirTitulaires(existant?.NumStatTitulaire);

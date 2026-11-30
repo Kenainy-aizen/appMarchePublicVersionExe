@@ -25,6 +25,14 @@ public class DialoguesMarcheTests
         };
 
     [Fact]
+    public void Marche_preselectionne_le_dossier_demande()
+    {
+        var vm = new MarcheDialogViewModel(Dossiers(), Titulaires(), null, "DOS-2");
+
+        Assert.Equal("DOS-2", vm.DossierSelectionne?.RefDossier);
+    }
+
+    [Fact]
     public void Marche_refuse_une_reference_vide()
     {
         var vm = new MarcheDialogViewModel(Dossiers(), Titulaires())

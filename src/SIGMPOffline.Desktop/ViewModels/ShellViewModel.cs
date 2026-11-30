@@ -117,6 +117,78 @@ public partial class ShellViewModel : ViewModelBase
                 await _dialogues.InformerAsync("Navigation impossible", ex.Message);
             }
         };
+
+        dao.MarcheDemandee += async (_, refMarche) =>
+        {
+            try
+            {
+                await OuvrirMarchesAsync(refMarche);
+            }
+            catch (Exception ex)
+            {
+                await _dialogues.InformerAsync("Navigation impossible", ex.Message);
+            }
+        };
+
+        dao.CreationMarcheDemandee += async (_, refDossier) =>
+        {
+            try
+            {
+                await CreerMarcheDepuisDaoAsync(refDossier);
+            }
+            catch (Exception ex)
+            {
+                await _dialogues.InformerAsync("Création impossible", ex.Message);
+            }
+        };
+
+        ppm.DossierDemande += async (_, refDossier) =>
+        {
+            try
+            {
+                await OuvrirDaoAsync(refDossier);
+            }
+            catch (Exception ex)
+            {
+                await _dialogues.InformerAsync("Navigation impossible", ex.Message);
+            }
+        };
+
+        ppm.MarcheDemandee += async (_, refMarche) =>
+        {
+            try
+            {
+                await OuvrirMarchesAsync(refMarche);
+            }
+            catch (Exception ex)
+            {
+                await _dialogues.InformerAsync("Navigation impossible", ex.Message);
+            }
+        };
+
+        ppm.CreationDossierDemandee += async (_, numPpmDetail) =>
+        {
+            try
+            {
+                await CreerDossierDepuisPpmAsync(numPpmDetail);
+            }
+            catch (Exception ex)
+            {
+                await _dialogues.InformerAsync("Création impossible", ex.Message);
+            }
+        };
+
+        ppm.CreationMarcheDemandee += async (_, refDossier) =>
+        {
+            try
+            {
+                await CreerMarcheDepuisDaoAsync(refDossier);
+            }
+            catch (Exception ex)
+            {
+                await _dialogues.InformerAsync("Création impossible", ex.Message);
+            }
+        };
     }
 
     /// <summary>
@@ -379,6 +451,84 @@ public partial class ShellViewModel : ViewModelBase
         }
 
         await ChargerPageAsync(viewModel);
+    }
+
+    private async Task<DossierDaoViewModel?> ActiverPageDaoAsync()
+    {
+        var cible = NavigationItems.FirstOrDefault(item => item.ViewModel is DossierDaoViewModel);
+        if (cible?.ViewModel is not DossierDaoViewModel dao)
+        {
+            return null;
+        }
+
+        if (!ReferenceEquals(SelectedItem, cible))
+        {
+            SelectedItem = cible;
+            await _chargementPage;
+        }
+        else
+        {
+            await ChargerPageAsync(dao);
+        }
+
+        return dao;
+    }
+
+    private async Task OuvrirDaoAsync(string refDossier)
+    {
+        var dao = await ActiverPageDaoAsync();
+        if (dao is not null)
+        {
+            await dao.OuvrirParReferenceAsync(refDossier);
+        }
+    }
+
+    private async Task CreerDossierDepuisPpmAsync(string numPpmDetail)
+    {
+        var dao = await ActiverPageDaoAsync();
+        if (dao is not null)
+        {
+            await dao.CreerDossierPourLignePpmAsync(numPpmDetail);
+        }
+    }
+
+    private async Task<MarcheViewModel?> ActiverPageMarchesAsync()
+    {
+        var cible = NavigationItems.FirstOrDefault(item => item.ViewModel is MarcheViewModel);
+        if (cible?.ViewModel is not MarcheViewModel marches)
+        {
+            return null;
+        }
+
+        if (!ReferenceEquals(SelectedItem, cible))
+        {
+            SelectedItem = cible;
+            await _chargementPage;
+        }
+        else
+        {
+            await ChargerPageAsync(marches);
+        }
+
+        return marches;
+    }
+
+    private async Task OuvrirMarchesAsync(string refMarche)
+    {
+        var marches = await ActiverPageMarchesAsync();
+        if (marches is not null)
+        {
+            await marches.OuvrirParReferenceAsync(refMarche);
+        }
+    }
+
+    private async Task CreerMarcheDepuisDaoAsync(string refDossier)
+    {
+        var marches = await ActiverPageMarchesAsync();
+        if (marches is not null)
+        {
+            await marches.CreerMarchePourDossierAsync(refDossier);
+        }
     }
 
     private async Task OuvrirSuiviAsync(string refMarche)

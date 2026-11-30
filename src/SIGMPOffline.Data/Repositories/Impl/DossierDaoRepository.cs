@@ -31,6 +31,7 @@ public class DossierDaoRepository : Repository<DossierDao>, IDossierDaoRepositor
             .Include(x => x.PpmDetail)
             .Include(x => x.Candidats)
             .Include(x => x.Acheteurs)
+            .Include(x => x.Marche)
             .OrderByDescending(x => x.DateCreation)
             .ThenBy(x => x.RefDossier)
             .ToListAsync(cancellationToken);
