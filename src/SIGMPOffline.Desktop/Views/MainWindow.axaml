@@ -9,6 +9,7 @@
         Icon="/Assets/sigmp.ico"
         Width="1200" Height="720"
         MinWidth="{Binding LargeurMinimale}" MinHeight="{Binding HauteurMinimale}"
+        WindowStartupLocation="CenterScreen"
         Title="SIGMP Offline — Suivi des Marchés Publics">
 
     <!--
