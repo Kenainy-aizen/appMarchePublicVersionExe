@@ -62,6 +62,9 @@ public class BackupViewModelTests
 
         public Task<string?> ChoisirFichierAsync(string titre, string? extension = null)
             => Task.FromResult(Fichier);
+
+        public Task<string?> EnregistrerFichierAsync(string titre, string nomParDefaut, string extension)
+            => Task.FromResult(Fichier);
     }
 
     [Fact]

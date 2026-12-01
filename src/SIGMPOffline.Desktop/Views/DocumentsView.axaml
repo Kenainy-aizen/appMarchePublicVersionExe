@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SIGMPOffline.Desktop.ViewModels"
+             xmlns:ent="using:SIGMPOffline.Domain.Entities"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1080" d:DesignHeight="760"
+             x:Class="SIGMPOffline.Desktop.Views.DocumentsView"
+             x:DataType="vm:DocumentsViewModel">
+    <ScrollViewer>
+        <StackPanel Spacing="16">
+            <StackPanel Spacing="2">
+                <TextBlock Classes="page-title" Text="Documents liés" />
+                <TextBlock Classes="page-subtitle" Text="Les pièces jointes sont stockées dans la base locale et incluses dans les sauvegardes." />
+            </StackPanel>
+            <Border Classes="error" IsVisible="{Binding Erreur, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <TextBlock Text="{Binding Erreur}" TextWrapping="Wrap" />
+            </Border>
+            <Border Classes="success" IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+            </Border>
+            <Border Classes="card">
+                <StackPanel Spacing="12">
+                    <TextBlock Classes="section-title" Text="Rechercher les pièces d'un dossier" />
+                    <Grid ColumnDefinitions="180,*,Auto,Auto" ColumnSpacing="10">
+                        <ComboBox ItemsSource="{Binding TypesEntite}" SelectedItem="{Binding TypeEntite}" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding ReferencesDisponibles}"
+                                  SelectedItem="{Binding Reference}"
+                                  PlaceholderText="Sélectionner une référence" />
+                        <Button Grid.Column="2" Content="Rechercher" Command="{Binding ChargerCommand}" Classes="ghost" />
+                        <Button Grid.Column="3" Content="Joindre un fichier…" Command="{Binding AjouterCommand}" Classes="accent" IsEnabled="{Binding PeutModifier}" />
+                    </Grid>
+                    <Border Classes="warning">
+                        <TextBlock Text="Formats acceptés : PDF, Word, Excel, image, texte et OpenDocument. Taille maximale : 25 Mo par fichier." TextWrapping="Wrap" />
+                    </Border>
+                </StackPanel>
+            </Border>
+            <Border Classes="card" IsVisible="{Binding AucunDocument}">
+                <TextBlock Classes="muted" Text="Aucun document trouvé pour cette référence. Vérifiez le type et la référence sélectionnés." TextWrapping="Wrap" />
+            </Border>
+            <ItemsControl ItemsSource="{Binding Documents}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="ent:DocumentJoint">
+                        <Border Classes="card" Margin="0,0,0,8">
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                                <StackPanel Spacing="3">
+                                    <TextBlock Text="{Binding NomFichier}" FontWeight="SemiBold" />
+                                    <TextBlock Classes="muted" Text="{Binding TypeEntite, StringFormat='{}{0} —'}" />
+                                    <TextBlock Classes="muted" Text="{Binding TailleAffiche}" />
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="Enregistrer sous…" Classes="ghost"
+                                        Command="{Binding $parent[UserControl].DataContext.TelechargerCommand}"
+                                        CommandParameter="{Binding}" />
+                                <Button Grid.Column="2" Content="Supprimer" Classes="danger"
+                                        IsEnabled="{Binding $parent[UserControl].DataContext.PeutModifier}"
+                                        Command="{Binding $parent[UserControl].DataContext.SupprimerCommand}"
+                                        CommandParameter="{Binding}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

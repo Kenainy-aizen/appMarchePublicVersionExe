@@ -70,6 +70,9 @@ public class AppDbContext : DbContext
     /// <summary>Historique des opérations et événements d'authentification.</summary>
     public DbSet<HistoriqueEvenement> HistoriqueEvenements => Set<HistoriqueEvenement>();
 
+    /// <summary>Documents associés aux PPM, DAO et marchés.</summary>
+    public DbSet<DocumentJoint> DocumentsJoints => Set<DocumentJoint>();
+
     /// <summary>Configuration globale de l'application (une seule ligne).</summary>
     public DbSet<ConfigurationApp> Configurations => Set<ConfigurationApp>();
 
@@ -96,6 +99,8 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<DossierDao>()
             .HasQueryFilter(e => IdProvinceActive == null || e.IdProvince == IdProvinceActive);
         modelBuilder.Entity<Marche>()
+            .HasQueryFilter(e => IdProvinceActive == null || e.IdProvince == IdProvinceActive);
+        modelBuilder.Entity<DocumentJoint>()
             .HasQueryFilter(e => IdProvinceActive == null || e.IdProvince == IdProvinceActive);
 
         modelBuilder.Entity<PpmDetail>()

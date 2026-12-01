@@ -153,6 +153,52 @@ namespace SIGMPOffline.Data.Migrations
                     b.ToTable("ConfigurationApp", (string)null);
                 });
 
+            modelBuilder.Entity("SIGMPOffline.Domain.Entities.DocumentJoint", b =>
+                {
+                    b.Property<int>("IdDocument")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<byte[]>("Contenu")
+                        .IsRequired()
+                        .HasColumnType("BLOB");
+
+                    b.Property<DateTime>("DateAjout")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("IdProvince")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("NomFichier")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ReferenceEntite")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("TailleOctets")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("TypeContenu")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TypeEntite")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("IdDocument");
+
+                    b.HasIndex("IdProvince", "TypeEntite", "ReferenceEntite");
+
+                    b.ToTable("DocumentJoint", (string)null);
+                });
+
             modelBuilder.Entity("SIGMPOffline.Domain.Entities.DossierDao", b =>
                 {
                     b.Property<string>("RefDossier")
@@ -595,6 +641,14 @@ namespace SIGMPOffline.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Dossier");
+                });
+
+            modelBuilder.Entity("SIGMPOffline.Domain.Entities.DocumentJoint", b =>
+                {
+                    b.HasOne("SIGMPOffline.Domain.Entities.Province", null)
+                        .WithMany()
+                        .HasForeignKey("IdProvince")
+                        .OnDelete(DeleteBehavior.Cascade);
                 });
 
             modelBuilder.Entity("SIGMPOffline.Domain.Entities.DossierDao", b =>

@@ -35,7 +35,12 @@ public class PpmRepository : Repository<PpmEntete>, IPpmRepository
     public async Task<IReadOnlyList<PpmEntete>> ListerAvecDetailsAsync(CancellationToken cancellationToken = default)
         => await Set
             .AsNoTracking()
+            .AsSplitQuery()
             .Include(x => x.Details)
+                .ThenInclude(x => x.Dossiers)
+                .ThenInclude(x => x.Marche)
+            .Include(x => x.Details)
+                .ThenInclude(x => x.Beneficiaires)
             .OrderByDescending(x => x.AnneeExercice)
             .ThenByDescending(x => x.DateElaboration)
             .ToListAsync(cancellationToken);

@@ -48,6 +48,25 @@ public sealed class FilePickerService : IFilePickerService
         return fichiers.Count > 0 ? fichiers[0].TryGetLocalPath() : null;
     }
 
+    /// <inheritdoc />
+    public async Task<string?> EnregistrerFichierAsync(string titre, string nomParDefaut, string extension)
+    {
+        var storage = FenetrePrincipale()?.StorageProvider;
+        if (storage is null) return null;
+
+        var fichier = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = titre,
+            SuggestedFileName = nomParDefaut,
+            DefaultExtension = extension,
+            FileTypeChoices =
+            [
+                new FilePickerFileType($"Fichier .{extension}") { Patterns = [$"*.{extension}"] }
+            ]
+        });
+        return fichier?.TryGetLocalPath();
+    }
+
     private static Window? FenetrePrincipale()
         => (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow;
 }

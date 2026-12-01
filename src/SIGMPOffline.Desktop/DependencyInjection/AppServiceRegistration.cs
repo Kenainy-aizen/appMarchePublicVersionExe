@@ -42,6 +42,8 @@ public static class AppServiceRegistration
         services.AddSingleton<DossierDaoViewModel>();
         services.AddSingleton<MarcheViewModel>();
         services.AddSingleton<SuiviViewModel>();
+        services.AddSingleton<RapportsViewModel>();
+        services.AddSingleton<DocumentsViewModel>();
         services.AddSingleton<BackupViewModel>();
         services.AddSingleton<GestionComptesViewModel>();
 

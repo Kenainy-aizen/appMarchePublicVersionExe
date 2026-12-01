@@ -58,7 +58,26 @@ Fenêtre unique avec **menu latéral**, une page par module :
 3. **DAO & Attribution** — liste des dossiers avec compteurs, ouverture du détail, candidats et acheteurs DAO numérotés.
 4. **Marchés** — liste des marchés avec compteurs, ouverture du détail et éléments du bordereau.
 5. **Suivi d'exécution** — liste des marchés suivis, ouverture du détail, OS, TEF, avenants, réceptions et clôture.
-6. **Sauvegarde (administrateur PRMP)** — export/restauration du fichier SQLite (clé USB).
+6. **Rapports & Import** — exports Excel/PDF du PPM, des DAO, des marchés et de la synthèse annuelle ; import contrôlé de lignes PPM depuis un classeur Excel.
+7. **Documents liés** — pièces jointes (PDF, Office, images, texte, OpenDocument) liées à une référence PPM, DAO ou marché ; limite de 25 Mo par fichier.
+8. **Sauvegarde (administrateur PRMP)** — export/restauration du fichier SQLite (clé USB), y compris les documents attachés.
+
+### Rapports, import et pièces jointes
+
+Les exports Excel sont des classeurs `.xlsx` filtrables ; les PDF sont générés
+localement et peuvent être imprimés sans service externe. Ils reprennent uniquement
+les données de la province active. La synthèse annuelle regroupe les exercices
+PPM, opérations planifiées, DAO, marchés, montants TTC et clôtures.
+
+L'import PPM accepte un classeur `.xlsx` contenant la colonne **N° ligne** et
+les colonnes du rapport PPM exporté. Il affiche un aperçu, vérifie les valeurs,
+dates et doublons, puis permet de n'ajouter que les lignes valides. Une ligne
+existante n'est jamais écrasée.
+
+Les pièces jointes sont stockées dans SQLite (25 Mo maximum chacune, formats
+PDF/Office/images/texte/OpenDocument) et liées à une référence existante du
+PPM, DAO ou marché de la province. Elles sont donc incluses automatiquement
+dans les sauvegardes et restaurations, sans dossier documentaire séparé.
 
 ### Mode lecture seule
 

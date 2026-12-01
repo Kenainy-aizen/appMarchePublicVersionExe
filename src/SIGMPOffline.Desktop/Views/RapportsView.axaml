@@ -1,0 +1,90 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SIGMPOffline.Desktop.ViewModels"
+             xmlns:ent="using:SIGMPOffline.Domain.Entities"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1120" d:DesignHeight="760"
+             x:Class="SIGMPOffline.Desktop.Views.RapportsView"
+             x:DataType="vm:RapportsViewModel">
+    <ScrollViewer>
+        <StackPanel Spacing="16">
+            <StackPanel Spacing="2">
+                <TextBlock Classes="page-title" Text="Rapports &amp; Import" />
+                <TextBlock Classes="page-subtitle" Text="Exportez les données de la province ou importez des lignes PPM depuis un classeur Excel." />
+            </StackPanel>
+
+            <Border Classes="error" IsVisible="{Binding Erreur, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <TextBlock Text="{Binding Erreur}" TextWrapping="Wrap" />
+            </Border>
+            <Border Classes="success" IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel Spacing="12">
+                    <TextBlock Classes="section-title" Text="Exporter les rapports" />
+                    <TextBlock Classes="muted" Text="Les fichiers ne contiennent que les données de la province active." TextWrapping="Wrap" />
+                    <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10">
+                        <ComboBox ItemsSource="{Binding TypesRapport}" SelectedItem="{Binding TypeRapport}" />
+                        <Button Grid.Column="1" Content="Actualiser" Command="{Binding ChargerCommand}" Classes="ghost" />
+                        <Button Grid.Column="2" Content="Exporter Excel (.xlsx)" Command="{Binding ExporterExcelCommand}" Classes="accent" IsEnabled="{Binding !EstOccupe}" />
+                        <Button Grid.Column="3" Content="Exporter PDF" Command="{Binding ExporterPdfCommand}" Classes="ghost" IsEnabled="{Binding !EstOccupe}" />
+                    </Grid>
+                    <Border Classes="info">
+                        <TextBlock Text="La synthèse annuelle rassemble les PPM, opérations planifiées, dossiers DAO, marchés, montants TTC et marchés clôturés par exercice." TextWrapping="Wrap" />
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card">
+                <StackPanel Spacing="12">
+                    <TextBlock Classes="section-title" Text="Importer des lignes dans un PPM" />
+                    <TextBlock Classes="muted" Text="Importez un classeur .xlsx exporté depuis le rapport PPM. Les lignes sont contrôlées avant enregistrement ; les doublons et valeurs invalides sont signalés." TextWrapping="Wrap" />
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                        <ComboBox ItemsSource="{Binding Plans}" SelectedItem="{Binding PlanImport}"
+                                  PlaceholderText="Sélectionner le PPM de destination">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="ent:PpmEntete">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <TextBlock Text="{Binding NumPPM}" />
+                                        <TextBlock Text="— exercice" />
+                                        <TextBlock Text="{Binding AnneeExercice}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <Button Grid.Column="1" Content="Choisir un fichier Excel…" Command="{Binding ChoisirFichierImportCommand}"
+                                IsEnabled="{Binding PeutModifier}" />
+                        <Button Grid.Column="2" Content="Importer les lignes valides" Classes="accent"
+                                Command="{Binding ImporterCommand}" IsEnabled="{Binding PeutAgir}" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding ApercuImport}" IsVisible="{Binding AUnApercuImport}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:LigneImportPpm">
+                                <Border Classes="panel" Margin="0,0,0,6">
+                                    <Grid ColumnDefinitions="140,*,Auto" ColumnSpacing="12">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Numero, StringFormat='Ligne : {0}'}" FontWeight="SemiBold" />
+                                            <TextBlock Classes="muted" Text="{Binding Nature}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="{Binding Objet}" TextWrapping="Wrap" />
+                                            <TextBlock Classes="muted" Text="{Binding Montant, StringFormat='Montant : {0} Ar'}" />
+                                        </StackPanel>
+                                        <Border Grid.Column="2" Classes="badge success" IsVisible="{Binding EstValide}">
+                                            <TextBlock Text="Valide" />
+                                        </Border>
+                                        <Border Grid.Column="2" Classes="badge danger" IsVisible="{Binding !EstValide}">
+                                            <TextBlock Text="{Binding Erreur}" TextWrapping="Wrap" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

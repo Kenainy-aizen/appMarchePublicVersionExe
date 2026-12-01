@@ -24,6 +24,8 @@ public partial class ShellViewModel : ViewModelBase
     private readonly DossierDaoViewModel _dao;
     private readonly MarcheViewModel _marches;
     private readonly SuiviViewModel _suivi;
+    private readonly RapportsViewModel _rapports;
+    private readonly DocumentsViewModel _documents;
     private readonly BackupViewModel _backup;
     private readonly GestionComptesViewModel _gestionComptes;
     private Task _chargementPage = Task.CompletedTask;
@@ -76,6 +78,8 @@ public partial class ShellViewModel : ViewModelBase
         DossierDaoViewModel dao,
         MarcheViewModel marches,
         SuiviViewModel suivi,
+        RapportsViewModel rapports,
+        DocumentsViewModel documents,
         BackupViewModel backup,
         GestionComptesViewModel gestionComptes)
     {
@@ -87,11 +91,13 @@ public partial class ShellViewModel : ViewModelBase
         _dao = dao ?? throw new ArgumentNullException(nameof(dao));
         _marches = marches ?? throw new ArgumentNullException(nameof(marches));
         _suivi = suivi ?? throw new ArgumentNullException(nameof(suivi));
+        _rapports = rapports ?? throw new ArgumentNullException(nameof(rapports));
+        _documents = documents ?? throw new ArgumentNullException(nameof(documents));
         _backup = backup ?? throw new ArgumentNullException(nameof(backup));
         _gestionComptes = gestionComptes ?? throw new ArgumentNullException(nameof(gestionComptes));
 
         NavigationItems = CreerNavigationItems(
-            estAdministrateur: false, _dashboard, _ppm, _dao, _marches, _suivi, _backup);
+            estAdministrateur: false, _dashboard, _ppm, _dao, _marches, _suivi, _rapports, _documents, _backup);
 
         _selectedItem = NavigationItems[0];
         _currentPage = _selectedItem.ViewModel;
@@ -203,7 +209,7 @@ public partial class ShellViewModel : ViewModelBase
         EstAdministrateur = _auth.EstAdministrateur;
         EstLectureSeule = !_auth.PeutModifier;
         NavigationItems = CreerNavigationItems(
-            EstAdministrateur, _dashboard, _ppm, _dao, _marches, _suivi, _backup);
+            EstAdministrateur, _dashboard, _ppm, _dao, _marches, _suivi, _rapports, _documents, _backup);
         OnPropertyChanged(nameof(NavigationItems));
         OnPropertyChanged(nameof(PeutBasculerLectureSeule));
         OnPropertyChanged(nameof(PeutGererComptes));
@@ -404,6 +410,8 @@ public partial class ShellViewModel : ViewModelBase
         DossierDaoViewModel dao,
         MarcheViewModel marches,
         SuiviViewModel suivi,
+        RapportsViewModel rapports,
+        DocumentsViewModel documents,
         BackupViewModel backup)
     {
         var items = new List<NavigationItem>
@@ -412,7 +420,9 @@ public partial class ShellViewModel : ViewModelBase
             new("Plan de passation (PPM)", Icones.Ppm, ppm),
             new("DAO & Attribution", Icones.Dao, dao),
             new("Marchés", Icones.Marche, marches),
-            new("Suivi d'exécution", Icones.Suivi, suivi)
+            new("Suivi d'exécution", Icones.Suivi, suivi),
+            new("Rapports & Import", Icones.Rapports, rapports),
+            new("Documents liés", Icones.Marche, documents)
         };
 
         if (estAdministrateur)

@@ -28,6 +28,10 @@ public static class Icones
     public static readonly Geometry Suivi =
         Geometry.Parse("M4 20 V12 H8 V20 Z M10 20 V6 H14 V20 Z M16 20 V9 H20 V20 Z");
 
+    /// <summary>Rapports : document avec lignes.</summary>
+    public static readonly Geometry Rapports =
+        Geometry.Parse("M6 3 H14 L18 7 V21 H6 Z M9 11 H15 M9 14 H15 M9 17 H13");
+
     /// <summary>Sauvegarde : flèche vers un support.</summary>
     public static readonly Geometry Sauvegarde =
         Geometry.Parse("M11 4 H13 V11 H16.5 L12 15.5 L7.5 11 H11 Z M5 17 H19 V20 H5 Z");
