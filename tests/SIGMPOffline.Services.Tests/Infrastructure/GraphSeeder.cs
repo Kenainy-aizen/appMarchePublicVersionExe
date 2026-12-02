@@ -81,7 +81,6 @@ public static class GraphSeeder
             RefDossier = refDossier,
             ObjetMarche = "Réhabilitation route bitumée",
             MontantHT = 900_000m,
-            MontantTTC = 1_062_000m,
             DelaiExecutionJours = delaiJours,
             NumStatTitulaire = numStatTitulaire
         });

@@ -124,7 +124,7 @@ PPMEntete (1) ──< (N) PPMDetail
 - `RefDossier` (FK → `DossierDAO.RefDossier`, unique : 1 marché par dossier)
 - `NumStatTitulaire` (FK → `AcheteurDAO.NumStat`, nullable)
 - `IdProvince` (FK → `Province.IdProvince`, nullable) — province propriétaire
-- `ObjetMarche`, `MontantHT`, `MontantTTC`, `DelaiExecutionJours`, `StatutExecution`
+- `ObjetMarche`, `MontantHT`, `DelaiExecutionJours`, `StatutExecution`
 
 ### 8. ElementMarche
 

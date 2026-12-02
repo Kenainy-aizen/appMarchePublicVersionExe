@@ -20,8 +20,8 @@ public interface IMarcheService
     /// <summary>Ajoute un élément (article) au bordereau du marché.</summary>
     Task<ElementMarche> AjouterElementAsync(string refMarche, ElementMarche element, CancellationToken cancellationToken = default);
 
-    /// <summary>Recalcule <c>MontantHT</c> / <c>MontantTTC</c> à partir du bordereau.</summary>
-    Task RecalculerMontantsAsync(string refMarche, decimal tauxTVA = 0.18m, CancellationToken cancellationToken = default);
+    /// <summary>Recalcule le montant HT du marché à partir du bordereau.</summary>
+    Task RecalculerMontantsAsync(string refMarche, CancellationToken cancellationToken = default);
 
     /// <summary>Met à jour l'en-tête d'un marché existant.</summary>
     Task ModifierAsync(Marche marche, CancellationToken cancellationToken = default);

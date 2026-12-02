@@ -19,7 +19,6 @@ public class MarcheServiceTests
         var marche = await service.ObtenirAsync("M-001");
         marche.ObjetMarche = "Objet modifié";
         marche.MontantHT = 1_500_000m;
-        marche.MontantTTC = 1_770_000m;
         marche.DelaiExecutionJours = 45;
 
         await service.ModifierAsync(marche);
@@ -27,7 +26,6 @@ public class MarcheServiceTests
         var relu = await service.ObtenirAsync("M-001");
         Assert.Equal("Objet modifié", relu.ObjetMarche);
         Assert.Equal(1_500_000m, relu.MontantHT);
-        Assert.Equal(1_770_000m, relu.MontantTTC);
         Assert.Equal(45, relu.DelaiExecutionJours);
     }
 
@@ -218,10 +216,9 @@ public class MarcheServiceTests
             Quantite = 4m
         });
 
-        await service.RecalculerMontantsAsync("M-001", tauxTVA: 0.18m);
+        await service.RecalculerMontantsAsync("M-001");
 
         var marche = await service.ObtenirAsync("M-001");
         Assert.Equal(4_000m, marche.MontantHT);
-        Assert.Equal(4_720m, marche.MontantTTC);
     }
 }

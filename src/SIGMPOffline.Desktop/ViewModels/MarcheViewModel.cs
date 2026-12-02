@@ -93,7 +93,6 @@ public partial class MarcheViewModel : PageViewModelBase
     [NotifyPropertyChangedFor(nameof(TitulaireAffiche))]
     [NotifyPropertyChangedFor(nameof(DelaiAffiche))]
     [NotifyPropertyChangedFor(nameof(MontantHtAffiche))]
-    [NotifyPropertyChangedFor(nameof(MontantTtcAffiche))]
     private Marche? _marcheSelectionne;
 
     /// <summary>
@@ -123,11 +122,11 @@ public partial class MarcheViewModel : PageViewModelBase
     /// <summary>Nombre de marchés de la province.</summary>
     public int NombreMarches => Marches.Count;
 
-    /// <summary>Somme des montants TTC de tous les marchés.</summary>
-    public decimal MontantTtcTotal => Marches.Sum(marche => marche.MontantTTC);
+    /// <summary>Somme des montants HT de tous les marchés.</summary>
+    public decimal MontantHtTotal => Marches.Sum(marche => marche.MontantHT);
 
-    /// <summary>Montant TTC total formaté en Ariary.</summary>
-    public string MontantTtcTotalAffiche => $"{MontantTtcTotal:N0} Ar";
+    /// <summary>Montant HT total formaté en Ariary.</summary>
+    public string MontantHtTotalAffiche => $"{MontantHtTotal:N0} Ar";
 
     /// <summary>Nombre total d'éléments de bordereau, tous marchés confondus.</summary>
     public int NombreElementsTousMarches => Marches.Sum(marche => marche.Elements.Count);
@@ -168,10 +167,6 @@ public partial class MarcheViewModel : PageViewModelBase
     /// <summary>Montant HT formaté en Ariary.</summary>
     public string MontantHtAffiche
         => $"{(MarcheSelectionne?.MontantHT ?? 0m):N0} Ar";
-
-    /// <summary>Montant TTC formaté en Ariary.</summary>
-    public string MontantTtcAffiche
-        => $"{(MarcheSelectionne?.MontantTTC ?? 0m):N0} Ar";
 
     /// <inheritdoc />
     [RelayCommand]
@@ -561,6 +556,36 @@ public partial class MarcheViewModel : PageViewModelBase
     }
 
     [RelayCommand]
+    private async Task ExporterBordereauExcel()
+    {
+        if (MarcheSelectionne is null) return;
+
+        var reference = MarcheSelectionne.RefMarche;
+        var nom = new string(reference.Where(char.IsLetterOrDigit).ToArray());
+        var chemin = await _fichiers.EnregistrerFichierAsync(
+            "Exporter le bordereau du marché",
+            $"Bordereau-{nom}.xlsx",
+            "xlsx");
+        if (string.IsNullOrWhiteSpace(chemin)) return;
+
+        try
+        {
+            EstOccupe = true;
+            Erreur = null;
+            Message = null;
+            BordereauExcelExporter.Ecrire(chemin, Elements.ToArray());
+            Message = $"Bordereau exporté : {chemin}";
+            await _dialogues.InformerAsync("Export réussi", Message);
+        }
+        catch (Exception ex)
+        {
+            Erreur = ex.Message;
+            await _dialogues.InformerAsync("Export impossible", ex.Message);
+        }
+        finally { EstOccupe = false; }
+    }
+
+    [RelayCommand]
     private async Task AjouterElement()
     {
         if (!PeutModifier)
@@ -680,7 +705,7 @@ public partial class MarcheViewModel : PageViewModelBase
         await ExecuterAsync(
             () => _scopeRunner.ExecuterAsync<IMarcheService>(
                 service => service.RecalculerMontantsAsync(refMarche)),
-            "Les montants ont été recalculés à partir du bordereau (TVA 18 %).");
+            "Le montant HT a été recalculé à partir du bordereau.");
 
         await ChargerAsync();
         MarcheSelectionne = Marches.FirstOrDefault(m => m.RefMarche == refMarche);
@@ -788,8 +813,8 @@ public partial class MarcheViewModel : PageViewModelBase
     private void NotifierCompteursMarches()
     {
         OnPropertyChanged(nameof(NombreMarches));
-        OnPropertyChanged(nameof(MontantTtcTotal));
-        OnPropertyChanged(nameof(MontantTtcTotalAffiche));
+        OnPropertyChanged(nameof(MontantHtTotal));
+        OnPropertyChanged(nameof(MontantHtTotalAffiche));
         OnPropertyChanged(nameof(NombreElementsTousMarches));
     }
 

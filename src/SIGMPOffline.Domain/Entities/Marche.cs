@@ -33,9 +33,6 @@ public class Marche : IProvinceScoped
     /// <summary>Montant hors taxes.</summary>
     public decimal MontantHT { get; set; }
 
-    /// <summary>Montant toutes taxes comprises.</summary>
-    public decimal MontantTTC { get; set; }
-
     /// <summary>Délai d'exécution contractuel, en jours.</summary>
     public int DelaiExecutionJours { get; set; }
 

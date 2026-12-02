@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using SIGMPOffline.Domain.Entities;
 
@@ -15,14 +16,25 @@ public partial class ElementMarcheDialogViewModel : DialogViewModelBase
         _creation = existant is null;
         _codeElementTechnique = existant?.CodeElement;
 
+        UnitesDisponibles = new ObservableCollection<string>(
+        [
+            "unité", "pièce", "lot", "forfait", "sac", "paquet", "kg", "tonne",
+            "litre", "mètre", "mètre linéaire", "m²", "m³", "heure", "jour", "mois", "kilomètre"
+        ]);
+        var uniteExistante = existant?.Unite?.Trim();
+        if (!string.IsNullOrWhiteSpace(uniteExistante) && !UnitesDisponibles.Contains(uniteExistante))
+            UnitesDisponibles.Insert(0, uniteExistante);
+
         _libelle = existant?.Libelle ?? string.Empty;
         _prixUnitaire = existant?.PrixUnitaire ?? 0m;
         _quantite = existant?.Quantite ?? 1m;
-        _unite = existant?.Unite ?? string.Empty;
+        _unite = uniteExistante ?? "unité";
     }
 
     /// <inheritdoc />
     public override string Titre => _creation ? "Nouvel élément du bordereau" : "Modifier l'élément";
+
+    public ObservableCollection<string> UnitesDisponibles { get; }
 
     [ObservableProperty] private string _libelle;
     [ObservableProperty] private decimal _prixUnitaire;
@@ -54,6 +66,12 @@ public partial class ElementMarcheDialogViewModel : DialogViewModelBase
         if (PrixUnitaire < 0 || Quantite < 0)
         {
             Erreur = "Le prix unitaire et la quantité ne peuvent pas être négatifs.";
+            return false;
+        }
+
+        if (!UnitesDisponibles.Contains(Unite))
+        {
+            Erreur = "Sélectionnez une unité dans la liste.";
             return false;
         }
 

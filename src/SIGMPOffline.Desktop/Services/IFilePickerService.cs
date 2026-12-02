@@ -10,4 +10,7 @@ public interface IFilePickerService
     /// <param name="titre">Titre de la boîte de dialogue.</param>
     /// <param name="extension">Extension filtrée sans le point (ex. <c>db</c>), facultative.</param>
     Task<string?> ChoisirFichierAsync(string titre, string? extension = null);
+
+    /// <summary>Ouvre un sélecteur d'enregistrement et retourne le chemin choisi.</summary>
+    Task<string?> EnregistrerFichierAsync(string titre, string nomParDefaut, string extension);
 }

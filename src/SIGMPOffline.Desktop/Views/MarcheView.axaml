@@ -101,8 +101,8 @@
                             <Grid ColumnDefinitions="4,*">
                                 <Border Classes="stat-bar" />
                                 <StackPanel Grid.Column="1" Spacing="2" Margin="16,14">
-                                    <TextBlock Classes="kpi-label" Text="Montant TTC total" />
-                                    <TextBlock Classes="stat-value" Text="{Binding MontantTtcTotalAffiche}" />
+                                    <TextBlock Classes="kpi-label" Text="Montant HT total" />
+                                    <TextBlock Classes="stat-value" Text="{Binding MontantHtTotalAffiche}" />
                                     <TextBlock Classes="legende" Text="tous marchés confondus" />
                                 </StackPanel>
                             </Grid>
@@ -153,7 +153,7 @@
                                 <Grid ColumnDefinitions="110,*,140,90,110,128" ColumnSpacing="8">
                                     <TextBlock Grid.Column="0" Text="Réf. marché" />
                                     <TextBlock Grid.Column="1" Text="Objet, dossier et titulaire" />
-                                    <TextBlock Grid.Column="2" Text="Montant TTC" HorizontalAlignment="Right" />
+                                    <TextBlock Grid.Column="2" Text="Montant HT" HorizontalAlignment="Right" />
                                     <TextBlock Grid.Column="3" Text="Délai" HorizontalAlignment="Right" />
                                     <TextBlock Grid.Column="4" Text="Statut" />
                                     <TextBlock Grid.Column="5" Text="Actions" HorizontalAlignment="Center" />
@@ -183,7 +183,7 @@
                                                 </TextBlock>
                                             </StackPanel>
                                             <TextBlock Grid.Column="2" FontWeight="SemiBold"
-                                                       Text="{Binding MontantTTC, StringFormat='{}{0:N0} Ar'}"
+                                                       Text="{Binding MontantHT, StringFormat='{}{0:N0} Ar'}"
                                                        HorizontalAlignment="Right" VerticalAlignment="Center" />
                                             <TextBlock Grid.Column="3"
                                                        Text="{Binding DelaiExecutionJours, StringFormat='{}{0} j'}"
@@ -283,7 +283,7 @@
                         </Grid>
                     </Border>
 
-                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                         <Border Grid.Column="0" Classes="stat">
                             <Grid ColumnDefinitions="4,*">
                                 <Border Classes="stat-bar" />
@@ -302,20 +302,11 @@
                                 </StackPanel>
                             </Grid>
                         </Border>
-                        <Border Grid.Column="2" Classes="stat">
-                            <Grid ColumnDefinitions="4,*">
-                                <Border Classes="stat-bar" />
-                                <StackPanel Grid.Column="1" Spacing="2" Margin="16,14">
-                                    <TextBlock Classes="kpi-label" Text="Montant TTC" />
-                                    <TextBlock Classes="stat-value" Text="{Binding MontantTtcAffiche}" />
-                                </StackPanel>
-                            </Grid>
-                        </Border>
                     </Grid>
 
                     <Border Classes="card">
                         <DockPanel>
-                            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto"
+                            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto,Auto"
                                   ColumnSpacing="8" Margin="0,0,0,10">
                                 <TextBlock Classes="section-title" Text="Bordereau du marché"
                                            VerticalAlignment="Center" />
@@ -329,7 +320,18 @@
                                         </MultiBinding>
                                     </Button.IsEnabled>
                                 </Button>
-                                <Button Grid.Column="2" Content="Importer Excel"
+                                <Button Grid.Column="2" Content="Exporter Excel"
+                                        Command="{Binding ExporterBordereauExcelCommand}"
+                                        Classes="ghost"
+                                        ToolTip.Tip="Enregistrer le bordereau courant au format XLSX">
+                                    <Button.IsEnabled>
+                                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                            <Binding Path="!EstOccupe" />
+                                            <Binding Path="AUnMarche" />
+                                        </MultiBinding>
+                                    </Button.IsEnabled>
+                                </Button>
+                                <Button Grid.Column="3" Content="Importer Excel"
                                         Command="{Binding ChargerBordereauExcelCommand}"
                                         Classes="ghost"
                                         ToolTip.Tip="XLSX : premier onglet avec les colonnes Libellé, Prix unitaire, Quantité et Unité">
@@ -340,7 +342,7 @@
                                         </MultiBinding>
                                     </Button.IsEnabled>
                                 </Button>
-                                <Button Grid.Column="3" Content="Ajouter un élément"
+                                <Button Grid.Column="4" Content="Ajouter un élément"
                                         Command="{Binding AjouterElementCommand}"
                                         Classes="accent">
                                     <Button.IsEnabled>

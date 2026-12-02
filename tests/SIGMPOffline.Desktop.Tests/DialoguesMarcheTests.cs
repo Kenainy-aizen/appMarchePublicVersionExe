@@ -74,7 +74,6 @@ public class DialoguesMarcheTests
             RefMarche = "M-9",
             ObjetMarche = "Objet",
             MontantHT = 1000m,
-            MontantTTC = 1180m,
             DelaiExecutionJours = 30,
             DossierSelectionne = Dossiers()[1],
             TitulaireSelectionne = new OptionTitulaire("STAT-3", "Gamma")
@@ -179,6 +178,19 @@ public class DialoguesMarcheTests
         Assert.Equal(5000m, entite.PrixUnitaire);
         Assert.Equal(10m, entite.Quantite);
         Assert.Equal(50_000m, entite.MontantLigne);
+    }
+
+    [Fact]
+    public void Unite_est_choisie_dans_une_liste_avec_compatibilite_legacy()
+    {
+        var creation = new ElementMarcheDialogViewModel();
+        Assert.Equal("unité", creation.Unite);
+        Assert.Contains("sac", creation.UnitesDisponibles);
+
+        var existant = new ElementMarche { CodeElement = "ART-1", Unite = "carton" };
+        var modification = new ElementMarcheDialogViewModel(existant);
+        Assert.Equal("carton", modification.Unite);
+        Assert.Contains("carton", modification.UnitesDisponibles);
     }
 
     [Fact]

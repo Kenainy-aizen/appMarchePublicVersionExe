@@ -31,7 +31,6 @@ public partial class MarcheDialogViewModel : DialogViewModelBase
         _refMarche = existant?.RefMarche ?? string.Empty;
         _objetMarche = existant?.ObjetMarche ?? string.Empty;
         _montantHT = existant?.MontantHT ?? 0m;
-        _montantTTC = existant?.MontantTTC ?? 0m;
         _delaiExecutionJours = existant?.DelaiExecutionJours ?? 0;
 
         var refDossierCible = existant?.RefDossier ?? refDossierInitial;
@@ -59,7 +58,6 @@ public partial class MarcheDialogViewModel : DialogViewModelBase
     [ObservableProperty] private string _refMarche;
     [ObservableProperty] private string _objetMarche;
     [ObservableProperty] private decimal _montantHT;
-    [ObservableProperty] private decimal _montantTTC;
     [ObservableProperty] private int _delaiExecutionJours;
     [ObservableProperty] private OptionDossier? _dossierSelectionne;
     [ObservableProperty] private OptionTitulaire? _titulaireSelectionne;
@@ -75,7 +73,6 @@ public partial class MarcheDialogViewModel : DialogViewModelBase
         RefDossier = DossierSelectionne?.RefDossier ?? string.Empty,
         ObjetMarche = ObjetMarche.Trim(),
         MontantHT = MontantHT,
-        MontantTTC = MontantTTC,
         DelaiExecutionJours = DelaiExecutionJours,
         NumStatTitulaire = string.IsNullOrWhiteSpace(TitulaireSelectionne?.NumStat)
             ? null
@@ -125,9 +122,9 @@ public partial class MarcheDialogViewModel : DialogViewModelBase
             return false;
         }
 
-        if (MontantHT < 0 || MontantTTC < 0)
+        if (MontantHT < 0)
         {
-            Erreur = "Les montants ne peuvent pas être négatifs.";
+            Erreur = "Le montant HT ne peut pas être négatif.";
             return false;
         }
 

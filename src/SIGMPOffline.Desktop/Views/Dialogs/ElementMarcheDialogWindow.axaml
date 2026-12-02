@@ -32,9 +32,11 @@
                            Minimum="0" Increment="0.1" FormatString="N2" ShowButtonSpinner="False" />
 
             <TextBlock Classes="field-label" Grid.Row="3" Grid.Column="0">Unité</TextBlock>
-            <TextBox Grid.Row="3" Grid.Column="1"
-                     Text="{Binding Unite}"
-                     PlaceholderText="ex. m², unité, forfait" />
+            <ComboBox Grid.Row="3" Grid.Column="1"
+                      ItemsSource="{Binding UnitesDisponibles}"
+                      SelectedItem="{Binding Unite}"
+                      HorizontalAlignment="Stretch"
+                      AutomationProperties.Name="Unité de l'élément" />
         </Grid>
 
         <Border Classes="error" IsVisible="{Binding Erreur, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">

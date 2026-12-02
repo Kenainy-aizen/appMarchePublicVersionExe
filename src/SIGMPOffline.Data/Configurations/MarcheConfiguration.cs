@@ -18,7 +18,6 @@ public class MarcheConfiguration : IEntityTypeConfiguration<Marche>
         builder.Property(x => x.RefDossier).HasMaxLength(50).IsRequired();
         builder.Property(x => x.ObjetMarche).HasMaxLength(500).IsRequired();
         builder.Property(x => x.MontantHT).HasConversion(DecimalConverters.Money);
-        builder.Property(x => x.MontantTTC).HasConversion(DecimalConverters.Money);
         builder.Property(x => x.DelaiExecutionJours).IsRequired();
 
         builder.Property(x => x.StatutExecution)

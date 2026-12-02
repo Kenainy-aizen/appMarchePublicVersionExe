@@ -105,7 +105,6 @@ public class MarcheService : IMarcheService
     /// <inheritdoc />
     public async Task RecalculerMontantsAsync(
         string refMarche,
-        decimal tauxTVA = 0.18m,
         CancellationToken cancellationToken = default)
     {
         var marche = await _marches.GetWithExecutionAsync(refMarche, cancellationToken)
@@ -113,7 +112,6 @@ public class MarcheService : IMarcheService
 
         var totalHt = marche.Elements.Sum(e => e.PrixUnitaire * e.Quantite);
         marche.MontantHT = decimal.Round(totalHt, 2, MidpointRounding.AwayFromZero);
-        marche.MontantTTC = decimal.Round(totalHt * (1m + tauxTVA), 2, MidpointRounding.AwayFromZero);
 
         _marches.Update(marche);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -134,9 +132,9 @@ public class MarcheService : IMarcheService
             throw new DomainException("Le délai d'exécution ne peut pas être négatif.");
         }
 
-        if (marche.MontantHT < 0 || marche.MontantTTC < 0)
+        if (marche.MontantHT < 0)
         {
-            throw new DomainException("Les montants ne peuvent pas être négatifs.");
+            throw new DomainException("Le montant HT ne peut pas être négatif.");
         }
 
         var existant = await _marches.GetWithExecutionAsync(marche.RefMarche, cancellationToken)
@@ -146,7 +144,6 @@ public class MarcheService : IMarcheService
         // (l'entité transmise par l'IHM provient d'une liste non suivie).
         existant.ObjetMarche = marche.ObjetMarche;
         existant.MontantHT = marche.MontantHT;
-        existant.MontantTTC = marche.MontantTTC;
         existant.DelaiExecutionJours = marche.DelaiExecutionJours;
         existant.NumStatTitulaire = marche.NumStatTitulaire;
 

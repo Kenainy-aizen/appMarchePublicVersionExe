@@ -56,7 +56,7 @@ Fenêtre unique avec **menu latéral**, une page par module :
 1. **Tableau de bord** — KPI, filtres, alertes cliquables et synthèse visuelle des marchés.
 2. **Plan de Passation (PPM)** — liste des plans, ouverture du détail, lignes de passation et mise à jour de l'en-tête.
 3. **DAO & Attribution** — liste des dossiers avec compteurs, ouverture du détail, candidats et acheteurs DAO numérotés.
-4. **Marchés** — liste des marchés avec compteurs, ouverture du détail et éléments du bordereau. Les lignes peuvent être ajoutées une par une ou importées depuis un classeur Excel XLSX (premier onglet : Libellé, Prix unitaire, Quantité, Unité) avec aperçu et validation. Modèle : [Bordereau-Marche-Exemple.xlsx](docs/exemples/Bordereau-Marche-Exemple.xlsx).
+4. **Marchés** — liste des marchés avec compteurs, ouverture du détail et éléments du bordereau. Les unités se choisissent dans une liste, le bordereau s'exporte en Excel et les lignes peuvent être importées depuis un classeur XLSX (premier onglet : Libellé, Prix unitaire, Quantité, Unité) avec aperçu et validation. Modèle : [Bordereau-Marche-Exemple.xlsx](docs/exemples/Bordereau-Marche-Exemple.xlsx).
 5. **Suivi d'exécution** — liste des marchés suivis, ouverture du détail, OS, TEF, avenants, réceptions et clôture.
 6. **Sauvegarde (administrateur PRMP)** — export/restauration du fichier SQLite (clé USB).
 
@@ -194,8 +194,8 @@ dotnet ef database update --project src/SIGMPOffline.Data --startup-project src/
    *Liste avec compteurs et écran de détail ; candidats et acheteurs numérotés ;
    CRUD complet (dossiers, candidats, acheteurs) + désignation du retenu.*
 3. **Marché & Bordereau** — formalisation du contrat et éléments du marché.
-   *Liste avec compteurs (marchés, montant TTC total, éléments) et écran de détail ;
-   CRUD complet (marché + éléments du bordereau) + recalcul des montants.*
+   *Liste avec compteurs (marchés, montant HT total, éléments) et écran de détail ;
+   CRUD complet (marché + éléments du bordereau) + recalcul du montant HT.*
 4. **Suivi d'Exécution** *(cœur)* — liste avec compteurs des marchés en retard et clôturés,
    puis détail du suivi : TEF, Ordre de Service, avenants, réceptions et clôture.
    *Saisies en fenêtres modales ; CRUD complet des avenants ; statut calculé.*

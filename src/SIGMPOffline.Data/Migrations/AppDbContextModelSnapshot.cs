@@ -292,9 +292,6 @@ namespace SIGMPOffline.Data.Migrations
                     b.Property<long>("MontantHT")
                         .HasColumnType("INTEGER");
 
-                    b.Property<long>("MontantTTC")
-                        .HasColumnType("INTEGER");
-
                     b.Property<string>("NumStatTitulaire")
                         .HasMaxLength(50)
                         .HasColumnType("TEXT");
