@@ -6,8 +6,11 @@ namespace SIGMPOffline.Domain.Entities;
 /// </summary>
 public class ElementMarche
 {
-    /// <summary>Code de l'élément (clé primaire).</summary>
+    /// <summary>Identifiant technique généré automatiquement, non affiché dans le bordereau.</summary>
     public string CodeElement { get; set; } = string.Empty;
+
+    /// <summary>Numéro séquentiel d'affichage dans le bordereau, non persisté.</summary>
+    public int NumeroLigne { get; set; }
 
     /// <summary>Clé étrangère vers le <see cref="Marche"/>.</summary>
     public string RefMarche { get; set; } = string.Empty;

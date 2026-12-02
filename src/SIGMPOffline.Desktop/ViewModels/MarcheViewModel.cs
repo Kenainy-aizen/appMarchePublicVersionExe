@@ -15,6 +15,7 @@ public partial class MarcheViewModel : PageViewModelBase
 {
     private readonly IScopeRunner _scopeRunner;
     private readonly IDialogService _dialogues;
+    private readonly IFilePickerService _fichiers;
 
     // Un seul chargement de bordereau à la fois : évite deux lectures concurrentes.
     private readonly SemaphoreSlim _chargementBordereau = new(1, 1);
@@ -23,12 +24,15 @@ public partial class MarcheViewModel : PageViewModelBase
     public MarcheViewModel(
         IScopeRunner scopeRunner,
         IDialogService dialogues,
+        IFilePickerService fichiers,
         ModeLectureService modeLecture)
         : base(modeLecture)
     {
         _scopeRunner = scopeRunner ?? throw new ArgumentNullException(nameof(scopeRunner));
         _dialogues = dialogues ?? throw new ArgumentNullException(nameof(dialogues));
+        _fichiers = fichiers ?? throw new ArgumentNullException(nameof(fichiers));
 
+        ApercuImport.CollectionChanged += (_, _) => NotifierApercuImport();
         Marches.CollectionChanged += (_, _) => NotifierCompteursMarches();
 
         Elements.CollectionChanged += (_, _) =>
@@ -45,8 +49,19 @@ public partial class MarcheViewModel : PageViewModelBase
     /// <summary>Marchés formalisés.</summary>
     public ObservableCollection<Marche> Marches { get; } = new();
 
+    /// <summary>Demande l'ouverture du suivi d'exécution du marché sélectionné.</summary>
+    public event EventHandler<string>? SuiviDemandee;
+
     /// <summary>Éléments (bordereau) du marché sélectionné.</summary>
     public ObservableCollection<ElementMarche> Elements { get; } = new();
+
+    /// <summary>Aperçu des lignes lues dans le classeur avant confirmation.</summary>
+    public ObservableCollection<LigneImportBordereauViewModel> ApercuImport { get; } = new();
+
+    [ObservableProperty] private bool _importVisible;
+
+    public int NombreLignesImportables => ApercuImport.Count(ligne => ligne.EstValide);
+    public int NombreLignesImportInvalides => ApercuImport.Count - NombreLignesImportables;
 
     [ObservableProperty] private string _rechercheMarche = string.Empty;
     [ObservableProperty] private string _filtreStatutMarche = "Tous";
@@ -297,6 +312,14 @@ public partial class MarcheViewModel : PageViewModelBase
         => Marches.FirstOrDefault(
             m => string.Equals(m.RefMarche, refMarche, StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>Demande l'ouverture du module de suivi pour ce marché.</summary>
+    [RelayCommand]
+    private void OuvrirSuivi()
+    {
+        if (MarcheSelectionne is { } marche)
+            SuiviDemandee?.Invoke(this, marche.RefMarche);
+    }
+
     // ---------- Marchés ----------
 
     [RelayCommand]
@@ -442,6 +465,102 @@ public partial class MarcheViewModel : PageViewModelBase
     // ---------- Bordereau ----------
 
     [RelayCommand]
+    private async Task ChargerBordereauExcel()
+    {
+        if (!PeutModifier || MarcheSelectionne is null) return;
+
+        var chemin = await _fichiers.ChoisirFichierAsync(
+            "Choisir le classeur Excel du bordereau", "xlsx");
+        if (string.IsNullOrWhiteSpace(chemin)) return;
+
+        try
+        {
+            EstOccupe = true;
+            Erreur = null;
+            Message = null;
+            var lignes = BordereauExcelImporter.Lire(chemin);
+            ApercuImport.Clear();
+            foreach (var ligne in lignes) ApercuImport.Add(new LigneImportBordereauViewModel(ligne));
+            ImportVisible = true;
+            Message = $"Aperçu : {ApercuImport.Count} ligne(s), {NombreLignesImportables} valide(s), {NombreLignesImportInvalides} invalide(s).";
+        }
+        catch (Exception ex)
+        {
+            ApercuImport.Clear();
+            ImportVisible = false;
+            Erreur = ex.Message;
+            await _dialogues.InformerAsync("Lecture Excel impossible", ex.Message);
+        }
+        finally { EstOccupe = false; }
+    }
+
+    [RelayCommand]
+    private async Task ConfirmerImportBordereau()
+    {
+        if (!PeutModifier || MarcheSelectionne is null) return;
+        var lignesValides = ApercuImport.Where(ligne => ligne.EstValide).ToArray();
+        if (lignesValides.Length == 0)
+        {
+            await _dialogues.InformerAsync("Aucune ligne importable", "Corrigez les erreurs indiquées dans le classeur Excel puis réessayez.");
+            return;
+        }
+
+        var reference = MarcheSelectionne.RefMarche;
+        var invalides = NombreLignesImportInvalides;
+        var confirmer = await _dialogues.ConfirmerAsync(
+            "Confirmer l'import du bordereau",
+            $"Ajouter {lignesValides.Length} ligne(s) au bordereau du marché « {reference} » ?"
+            + (invalides > 0 ? $"\n{invalides} ligne(s) invalide(s) seront ignorées." : string.Empty));
+        if (!confirmer) return;
+
+        EstOccupe = true;
+        Erreur = null;
+        Message = null;
+        var ajoutees = 0;
+        var erreurs = new List<string>();
+        try
+        {
+            foreach (var ligne in lignesValides)
+            {
+                try
+                {
+                    var element = ligne.VersEntite();
+                    await _scopeRunner.ExecuterAsync<IMarcheService>(
+                        service => service.AjouterElementAsync(reference, element));
+                    ajoutees++;
+                }
+                catch (Exception ex)
+                {
+                    erreurs.Add($"Ligne Excel {ligne.NumeroExcel} : {ex.Message}");
+                }
+            }
+
+            if (ajoutees > 0) await ChargerElementsAsync(reference);
+            ImportVisible = false;
+            ApercuImport.Clear();
+            Message = $"{ajoutees} élément(s) ajouté(s) au bordereau."
+                + (invalides > 0 ? $" {invalides} ligne(s) invalide(s) ignorée(s)." : string.Empty)
+                + (erreurs.Count > 0 ? $" {erreurs.Count} erreur(s) d'enregistrement." : string.Empty);
+            var detailErreurs = erreurs.Count == 0 ? string.Empty : "\n\n" + string.Join("\n", erreurs.Take(10));
+            await _dialogues.InformerAsync("Import terminé", Message + detailErreurs);
+        }
+        catch (Exception ex)
+        {
+            Erreur = ex.Message;
+            await _dialogues.InformerAsync("Import impossible", ex.Message);
+        }
+        finally { EstOccupe = false; }
+    }
+
+    [RelayCommand]
+    private void AnnulerImportBordereau()
+    {
+        ImportVisible = false;
+        ApercuImport.Clear();
+        Message = null;
+    }
+
+    [RelayCommand]
     private async Task AjouterElement()
     {
         if (!PeutModifier)
@@ -525,9 +644,10 @@ public partial class MarcheViewModel : PageViewModelBase
         }
 
         var code = elementActuel.CodeElement;
+        var numero = elementActuel.NumeroLigne;
         var confirme = await _dialogues.ConfirmerAsync(
             "Supprimer l'élément",
-            $"Confirmer la suppression de l'élément « {code} » ?");
+            $"Confirmer la suppression de la ligne n° {numero} du bordereau ?");
 
         if (!confirme)
         {
@@ -587,9 +707,16 @@ public partial class MarcheViewModel : PageViewModelBase
             var marche = await _scopeRunner.ExecuterAsync<IMarcheService, Marche>(
                 service => service.ObtenirAsync(refMarche));
             Elements.Clear();
-            foreach (var element in marche.Elements)
+            var elements = marche.Elements
+                // Les anciens codes gardent leur ordre relatif ; les nouvelles lignes
+                // générées automatiquement sont ensuite triées par compteur.
+                .OrderBy(element => element.CodeElement.StartsWith("AUTO-", StringComparison.Ordinal) ? 1 : 0)
+                .ThenBy(element => element.CodeElement, StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+            for (var index = 0; index < elements.Length; index++)
             {
-                Elements.Add(element);
+                elements[index].NumeroLigne = index + 1;
+                Elements.Add(elements[index]);
             }
 
             ElementSelectionne = Elements.FirstOrDefault();
@@ -651,6 +778,12 @@ public partial class MarcheViewModel : PageViewModelBase
 
     private static string LibelleDossier(Marche marche)
         => $"{marche.RefDossier} — {marche.ObjetMarche}";
+
+    private void NotifierApercuImport()
+    {
+        OnPropertyChanged(nameof(NombreLignesImportables));
+        OnPropertyChanged(nameof(NombreLignesImportInvalides));
+    }
 
     private void NotifierCompteursMarches()
     {

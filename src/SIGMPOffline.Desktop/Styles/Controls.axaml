@@ -541,11 +541,6 @@
     <!-- =========================================================
          BARRE LATÉRALE (typographie sur fond sombre)
          ========================================================= -->
-    <Style Selector="TextBlock.sidebar-logo">
-        <Setter Property="FontSize" Value="{DynamicResource TailleLogo}" />
-        <Setter Property="FontWeight" Value="Bold" />
-        <Setter Property="Foreground" Value="{DynamicResource TextOnAccentBrush}" />
-    </Style>
     <Style Selector="TextBlock.sidebar-brand">
         <Setter Property="FontSize" Value="{DynamicResource TailleTitreSection}" />
         <Setter Property="FontWeight" Value="SemiBold" />

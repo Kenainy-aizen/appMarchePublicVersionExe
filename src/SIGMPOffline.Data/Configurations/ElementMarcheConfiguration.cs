@@ -21,8 +21,9 @@ public class ElementMarcheConfiguration : IEntityTypeConfiguration<ElementMarche
         builder.Property(x => x.Quantite).HasConversion(DecimalConverters.Quantity);
         builder.Property(x => x.Unite).HasMaxLength(30).IsRequired();
 
-        // Propriété calculée, non persistée.
+        // Propriétés calculées / d'affichage, non persistées.
         builder.Ignore(x => x.MontantLigne);
+        builder.Ignore(x => x.NumeroLigne);
 
         builder.HasIndex(x => x.RefMarche);
     }

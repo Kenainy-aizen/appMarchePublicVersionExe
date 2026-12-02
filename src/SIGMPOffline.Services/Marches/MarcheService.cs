@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using SIGMPOffline.Data.Repositories.Interfaces;
 using SIGMPOffline.Domain.Common;
 using SIGMPOffline.Domain.Entities;
@@ -76,11 +79,6 @@ public class MarcheService : IMarcheService
     {
         ArgumentNullException.ThrowIfNull(element);
 
-        if (string.IsNullOrWhiteSpace(element.CodeElement))
-        {
-            throw new DomainException("Le code de l'élément (CodeElement) est obligatoire.");
-        }
-
         if (string.IsNullOrWhiteSpace(element.Libelle))
         {
             throw new DomainException("Le libellé de l'élément est obligatoire.");
@@ -94,11 +92,9 @@ public class MarcheService : IMarcheService
         var marche = await _marches.GetWithExecutionAsync(refMarche, cancellationToken)
             ?? throw new EntityNotFoundException(nameof(Marche), refMarche);
 
-        if (marche.Elements.Any(e => e.CodeElement == element.CodeElement))
-        {
-            throw new DomainException($"L'élément « {element.CodeElement} » existe déjà pour ce marché.");
-        }
-
+        // Le code est désormais un identifiant technique invisible pour l'utilisateur.
+        // Le numéro de ligne affiché est calculé dans le bordereau et repart à 1 par marché.
+        element.CodeElement = GenererCodeElement(marche);
         element.RefMarche = refMarche;
         marche.Elements.Add(element);
 
@@ -213,5 +209,22 @@ public class MarcheService : IMarcheService
 
         marche.Elements.Remove(existant);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    private static string GenererCodeElement(Marche marche)
+    {
+        // Le préfixe stable dérivé de la référence garantit l'unicité entre marchés,
+        // y compris entre provinces, tout en gardant un compteur indépendant par marché.
+        var hashMarche = Convert.ToHexString(
+            SHA256.HashData(Encoding.UTF8.GetBytes(marche.RefMarche)))[..32];
+        var prefixe = $"AUTO-{hashMarche}-";
+        var numeroMax = marche.Elements
+            .Where(e => e.CodeElement.StartsWith(prefixe, StringComparison.Ordinal))
+            .Select(e => int.TryParse(e.CodeElement.AsSpan(prefixe.Length), NumberStyles.None,
+                CultureInfo.InvariantCulture, out var numero) ? numero : 0)
+            .DefaultIfEmpty(0)
+            .Max();
+
+        return $"{prefixe}{checked(numeroMax + 1):D6}";
     }
 }

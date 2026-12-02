@@ -15,10 +15,9 @@
                 <!-- En-tête / marque -->
                 <Border DockPanel.Dock="Top" Padding="20,22,20,18">
                     <StackPanel Orientation="Horizontal" Spacing="12">
-                        <Border Width="38" Height="38" CornerRadius="9" Background="{DynamicResource AccentBrush}">
-                            <TextBlock Text="S" Classes="sidebar-logo"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
+                        <Image Source="/Assets/sigmp-logo.png" Width="38" Height="38"
+                               Stretch="Uniform" VerticalAlignment="Center"
+                               AutomationProperties.Name="Icône SIGMP Offline" />
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="SIGMP Offline" Classes="sidebar-brand" />
                             <TextBlock Text="Suivi des Marchés Publics" Classes="sidebar-brand-sub" />

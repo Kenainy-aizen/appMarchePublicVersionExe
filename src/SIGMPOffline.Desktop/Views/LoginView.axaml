@@ -30,11 +30,9 @@
 
                         <!-- Marque -->
                         <StackPanel Orientation="Horizontal" Spacing="12">
-                            <Border Classes="auth-logo" Width="46" Height="46">
-                                <PathIcon Data="{x:Static vm:Icones.Marche}"
-                                          Width="21" Height="21"
-                                          Foreground="{DynamicResource TextOnAccentBrush}" />
-                            </Border>
+                            <Image Source="/Assets/sigmp-logo.png" Width="46" Height="46"
+                                   Stretch="Uniform" VerticalAlignment="Center"
+                                   AutomationProperties.Name="Icône SIGMP Offline" />
                             <StackPanel VerticalAlignment="Center" Spacing="1">
                                 <TextBlock Classes="auth-brand" Text="SIGMP Offline" />
                                 <TextBlock Classes="auth-caption" Text="Suivi des Marchés Publics" />

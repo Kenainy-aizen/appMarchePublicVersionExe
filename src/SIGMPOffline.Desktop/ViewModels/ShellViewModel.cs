@@ -118,6 +118,18 @@ public partial class ShellViewModel : ViewModelBase
             }
         };
 
+        marches.SuiviDemandee += async (_, refMarche) =>
+        {
+            try
+            {
+                await OuvrirSuiviAsync(refMarche);
+            }
+            catch (Exception ex)
+            {
+                await _dialogues.InformerAsync("Ouverture du suivi impossible", ex.Message);
+            }
+        };
+
         dao.MarcheDemandee += async (_, refMarche) =>
         {
             try

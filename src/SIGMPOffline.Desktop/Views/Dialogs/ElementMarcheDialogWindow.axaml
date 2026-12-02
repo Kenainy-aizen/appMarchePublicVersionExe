@@ -3,7 +3,7 @@
         xmlns:dlg="using:SIGMPOffline.Desktop.ViewModels.Dialogs"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="520" d:DesignHeight="340"
+        mc:Ignorable="d" d:DesignWidth="520" d:DesignHeight="300"
         x:Class="SIGMPOffline.Desktop.Views.Dialogs.ElementMarcheDialogWindow"
         x:DataType="dlg:ElementMarcheDialogViewModel"
         Title="{Binding Titre}"
@@ -14,31 +14,25 @@
     <StackPanel Margin="22" Spacing="16">
         <TextBlock Classes="dialog-title" Text="{Binding Titre}" />
 
-        <Grid ColumnDefinitions="180,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto"
+        <Grid ColumnDefinitions="180,*" RowDefinitions="Auto,Auto,Auto,Auto"
               RowSpacing="12" ColumnSpacing="12">
-            <TextBlock Classes="field-label" Grid.Row="0" Grid.Column="0">Code de l'élément <Run Foreground="{DynamicResource DangerBrush}">*</Run></TextBlock>
+            <TextBlock Classes="field-label" Grid.Row="0" Grid.Column="0">Libellé <Run Foreground="{DynamicResource DangerBrush}">*</Run></TextBlock>
             <TextBox Grid.Row="0" Grid.Column="1"
-                     Text="{Binding CodeElement}"
-                     IsEnabled="{Binding CodeElementModifiable}"
-                     PlaceholderText="ex. ART-001" />
-
-            <TextBlock Classes="field-label" Grid.Row="1" Grid.Column="0">Libellé <Run Foreground="{DynamicResource DangerBrush}">*</Run></TextBlock>
-            <TextBox Grid.Row="1" Grid.Column="1"
                      Text="{Binding Libelle}"
                      AcceptsReturn="True" TextWrapping="Wrap" MinHeight="56" />
 
-            <TextBlock Classes="field-label" Grid.Row="2" Grid.Column="0">Prix unitaire (Ar)</TextBlock>
-            <NumericUpDown Grid.Row="2" Grid.Column="1"
+            <TextBlock Classes="field-label" Grid.Row="1" Grid.Column="0">Prix unitaire (Ar)</TextBlock>
+            <NumericUpDown Grid.Row="1" Grid.Column="1"
                            Value="{Binding PrixUnitaire}"
                            Minimum="0" FormatString="N0" ShowButtonSpinner="False" />
 
-            <TextBlock Classes="field-label" Grid.Row="3" Grid.Column="0">Quantité</TextBlock>
-            <NumericUpDown Grid.Row="3" Grid.Column="1"
+            <TextBlock Classes="field-label" Grid.Row="2" Grid.Column="0">Quantité</TextBlock>
+            <NumericUpDown Grid.Row="2" Grid.Column="1"
                            Value="{Binding Quantite}"
                            Minimum="0" Increment="0.1" FormatString="N2" ShowButtonSpinner="False" />
 
-            <TextBlock Classes="field-label" Grid.Row="4" Grid.Column="0">Unité</TextBlock>
-            <TextBox Grid.Row="4" Grid.Column="1"
+            <TextBlock Classes="field-label" Grid.Row="3" Grid.Column="0">Unité</TextBlock>
+            <TextBox Grid.Row="3" Grid.Column="1"
                      Text="{Binding Unite}"
                      PlaceholderText="ex. m², unité, forfait" />
         </Grid>

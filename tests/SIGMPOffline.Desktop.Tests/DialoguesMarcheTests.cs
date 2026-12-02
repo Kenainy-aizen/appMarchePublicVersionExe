@@ -135,22 +135,23 @@ public class DialoguesMarcheTests
     }
 
     [Fact]
-    public void Element_refuse_un_code_vide()
+    public void Element_accepte_une_saisie_sans_code_manuel()
     {
-        var vm = new ElementMarcheDialogViewModel { CodeElement = "", Libelle = "X" };
+        var vm = new ElementMarcheDialogViewModel { Libelle = "Article" };
         var ferme = false;
         vm.CloseRequested += (_, _) => ferme = true;
 
         vm.ValiderCommand.Execute(null);
 
-        Assert.False(ferme);
-        Assert.NotNull(vm.Erreur);
+        Assert.True(ferme);
+        Assert.Null(vm.Erreur);
+        Assert.Equal(string.Empty, vm.VersEntite().CodeElement);
     }
 
     [Fact]
     public void Element_refuse_un_libelle_vide()
     {
-        var vm = new ElementMarcheDialogViewModel { CodeElement = "ART-1", Libelle = "  " };
+        var vm = new ElementMarcheDialogViewModel { Libelle = "  " };
         var ferme = false;
         vm.CloseRequested += (_, _) => ferme = true;
 
@@ -165,7 +166,6 @@ public class DialoguesMarcheTests
     {
         var vm = new ElementMarcheDialogViewModel
         {
-            CodeElement = "ART-1",
             Libelle = "Ciment",
             PrixUnitaire = 5000m,
             Quantite = 10m,
@@ -174,7 +174,7 @@ public class DialoguesMarcheTests
 
         var entite = vm.VersEntite();
 
-        Assert.Equal("ART-1", entite.CodeElement);
+        Assert.Equal(string.Empty, entite.CodeElement);
         Assert.Equal("Ciment", entite.Libelle);
         Assert.Equal(5000m, entite.PrixUnitaire);
         Assert.Equal(10m, entite.Quantite);
@@ -182,11 +182,11 @@ public class DialoguesMarcheTests
     }
 
     [Fact]
-    public void Element_le_code_n_est_modifiable_qu_a_la_creation()
+    public void Element_conserve_son_identifiant_interne_uniquement_en_modification()
     {
-        Assert.True(new ElementMarcheDialogViewModel().CodeElementModifiable);
+        Assert.Equal(string.Empty, new ElementMarcheDialogViewModel().VersEntite().CodeElement);
 
         var existant = new ElementMarche { CodeElement = "ART-1" };
-        Assert.False(new ElementMarcheDialogViewModel(existant).CodeElementModifiable);
+        Assert.Equal("ART-1", new ElementMarcheDialogViewModel(existant).VersEntite().CodeElement);
     }
 }

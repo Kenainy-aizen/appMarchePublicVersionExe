@@ -26,7 +26,6 @@
     <x:Double x:Key="TailleTitreSection">16</x:Double>
     <x:Double x:Key="TailleTitreDialogue">18</x:Double>
     <x:Double x:Key="TailleKpi">28</x:Double>
-    <x:Double x:Key="TailleLogo">19</x:Double>
     <x:Double x:Key="TailleTexteBase">14</x:Double>
     <x:Double x:Key="TailleTexteSecondaire">13</x:Double>
     <x:Double x:Key="TailleLegende">11.5</x:Double>

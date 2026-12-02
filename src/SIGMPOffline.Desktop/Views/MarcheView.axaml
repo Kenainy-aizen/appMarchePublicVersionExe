@@ -240,6 +240,10 @@
                 </StackPanel>
                 <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top"
                            MaxWidth="680" HorizontalAlignment="Right">
+                    <Button Content="Ouvrir le suivi"
+                            Command="{Binding OuvrirSuiviCommand}" Classes="accent"
+                            IsEnabled="{Binding AUnMarche}" Margin="0,0,8,8"
+                            ToolTip.Tip="Afficher le suivi d'exécution de ce marché" />
                     <Button Content="Modifier le marché"
                             Command="{Binding ModifierMarcheCommand}" Classes="ghost"
                             IsEnabled="{Binding PeutAgir}" Margin="0,0,8,8" />
@@ -311,7 +315,7 @@
 
                     <Border Classes="card">
                         <DockPanel>
-                            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto"
+                            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto"
                                   ColumnSpacing="8" Margin="0,0,0,10">
                                 <TextBlock Classes="section-title" Text="Bordereau du marché"
                                            VerticalAlignment="Center" />
@@ -325,7 +329,18 @@
                                         </MultiBinding>
                                     </Button.IsEnabled>
                                 </Button>
-                                <Button Grid.Column="2" Content="Ajouter un élément"
+                                <Button Grid.Column="2" Content="Importer Excel"
+                                        Command="{Binding ChargerBordereauExcelCommand}"
+                                        Classes="ghost"
+                                        ToolTip.Tip="XLSX : premier onglet avec les colonnes Libellé, Prix unitaire, Quantité et Unité">
+                                    <Button.IsEnabled>
+                                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                            <Binding Path="PeutAgir" />
+                                            <Binding Path="AUnMarche" />
+                                        </MultiBinding>
+                                    </Button.IsEnabled>
+                                </Button>
+                                <Button Grid.Column="3" Content="Ajouter un élément"
                                         Command="{Binding AjouterElementCommand}"
                                         Classes="accent">
                                     <Button.IsEnabled>
@@ -336,6 +351,56 @@
                                     </Button.IsEnabled>
                                 </Button>
                             </Grid>
+
+                            <Border DockPanel.Dock="Top" Classes="panel" Margin="0,0,0,10"
+                                    IsVisible="{Binding ImportVisible}">
+                                <StackPanel Spacing="10">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Classes="section-title" Text="Aperçu de l'import Excel" />
+                                            <TextBlock Classes="muted"
+                                                       Text="{Binding NombreLignesImportables, StringFormat='{}{0} ligne(s) valide(s)'}" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Content="Annuler l'import" Classes="ghost"
+                                                Command="{Binding AnnulerImportBordereauCommand}" />
+                                    </Grid>
+                                    <ScrollViewer MaxHeight="220" HorizontalScrollBarVisibility="Auto">
+                                        <ItemsControl ItemsSource="{Binding ApercuImport}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:LigneImportBordereauViewModel">
+                                                    <Grid ColumnDefinitions="45,*,100,80,70,Auto" ColumnSpacing="8"
+                                                          MinHeight="40" Margin="0,0,0,4">
+                                                        <TextBlock Grid.Column="0" Text="{Binding NumeroExcel}"
+                                                                   Classes="muted" HorizontalAlignment="Center"
+                                                                   VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding Libelle}"
+                                                                   TextWrapping="Wrap" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="2" Text="{Binding PrixSaisi}"
+                                                                   HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="3" Text="{Binding QuantiteSaisie}"
+                                                                   HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="4" Text="{Binding Unite}"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                        <Border Grid.Column="5" Classes="badge success"
+                                                                IsVisible="{Binding EstValide}" VerticalAlignment="Center">
+                                                            <TextBlock Text="Valide" />
+                                                        </Border>
+                                                        <Border Grid.Column="5" Classes="badge danger"
+                                                                IsVisible="{Binding !EstValide}" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding Erreur}" TextWrapping="Wrap" />
+                                                        </Border>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                                        <Button Content="Importer les lignes valides" Classes="accent"
+                                                Command="{Binding ConfirmerImportBordereauCommand}"
+                                                IsEnabled="{Binding PeutAgir}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
 
                             <Border DockPanel.Dock="Top" Classes="empty-state"
                                     IsVisible="{Binding !NombreElements}">
@@ -369,8 +434,8 @@
                             </Border>
 
                             <Border DockPanel.Dock="Top" Classes="list-header">
-                                <Grid ColumnDefinitions="90,*,120,80,70,140,88" ColumnSpacing="8">
-                                    <TextBlock Grid.Column="0" Text="Code" />
+                                <Grid ColumnDefinitions="52,*,120,80,70,140,88" ColumnSpacing="8">
+                                    <TextBlock Grid.Column="0" Text="N°" HorizontalAlignment="Center" />
                                     <TextBlock Grid.Column="1" Text="Libellé" />
                                     <TextBlock Grid.Column="2" Text="Prix unitaire" HorizontalAlignment="Right" />
                                     <TextBlock Grid.Column="3" Text="Qté" HorizontalAlignment="Right" />
@@ -383,10 +448,11 @@
                             <ListBox ItemsSource="{Binding Elements}" SelectedItem="{Binding ElementSelectionne}">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate x:DataType="ent:ElementMarche">
-                                        <Grid ColumnDefinitions="90,*,120,80,70,140,88" ColumnSpacing="8"
+                                        <Grid ColumnDefinitions="52,*,120,80,70,140,88" ColumnSpacing="8"
                                               MinHeight="48" VerticalAlignment="Center">
-                                            <TextBlock Grid.Column="0" Text="{Binding CodeElement}"
-                                                       FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="0" Text="{Binding NumeroLigne}"
+                                                       FontWeight="SemiBold" HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" />
                                             <TextBlock Grid.Column="1" Text="{Binding Libelle}" TextWrapping="Wrap"
                                                        VerticalAlignment="Center" />
                                             <TextBlock Grid.Column="2"

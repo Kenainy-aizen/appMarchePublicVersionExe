@@ -7,13 +7,14 @@ namespace SIGMPOffline.Desktop.ViewModels.Dialogs;
 public partial class ElementMarcheDialogViewModel : DialogViewModelBase
 {
     private readonly bool _creation;
+    private readonly string? _codeElementTechnique;
 
     /// <summary>Crée le formulaire. <paramref name="existant"/> vaut <c>null</c> pour une création.</summary>
     public ElementMarcheDialogViewModel(ElementMarche? existant = null)
     {
         _creation = existant is null;
+        _codeElementTechnique = existant?.CodeElement;
 
-        _codeElement = existant?.CodeElement ?? string.Empty;
         _libelle = existant?.Libelle ?? string.Empty;
         _prixUnitaire = existant?.PrixUnitaire ?? 0m;
         _quantite = existant?.Quantite ?? 1m;
@@ -23,10 +24,6 @@ public partial class ElementMarcheDialogViewModel : DialogViewModelBase
     /// <inheritdoc />
     public override string Titre => _creation ? "Nouvel élément du bordereau" : "Modifier l'élément";
 
-    /// <summary>Le code n'est modifiable qu'à la création (il sert de clé).</summary>
-    public bool CodeElementModifiable => _creation;
-
-    [ObservableProperty] private string _codeElement;
     [ObservableProperty] private string _libelle;
     [ObservableProperty] private decimal _prixUnitaire;
     [ObservableProperty] private decimal _quantite;
@@ -36,7 +33,9 @@ public partial class ElementMarcheDialogViewModel : DialogViewModelBase
     /// <summary>Construit l'entité à partir de la saisie.</summary>
     public ElementMarche VersEntite() => new()
     {
-        CodeElement = CodeElement.Trim(),
+        // L'identifiant reste interne : vide à la création (généré par le service),
+        // conservé lors de la modification.
+        CodeElement = _codeElementTechnique ?? string.Empty,
         Libelle = Libelle.Trim(),
         PrixUnitaire = PrixUnitaire,
         Quantite = Quantite,
@@ -46,12 +45,6 @@ public partial class ElementMarcheDialogViewModel : DialogViewModelBase
     /// <inheritdoc />
     protected override bool ValiderSaisie()
     {
-        if (string.IsNullOrWhiteSpace(CodeElement))
-        {
-            Erreur = "Le code de l'élément est obligatoire.";
-            return false;
-        }
-
         if (string.IsNullOrWhiteSpace(Libelle))
         {
             Erreur = "Le libellé de l'élément est obligatoire.";

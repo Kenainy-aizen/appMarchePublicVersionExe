@@ -55,6 +55,35 @@ public class MarcheServiceTests
     }
 
     [Fact]
+    public async Task AjouterElementAsync_genere_un_identifiant_et_un_compteur_par_marche()
+    {
+        await using var db = await TestDatabase.CreateAsync();
+        await GraphSeeder.SeedMarcheAsync(db, "M-001");
+        await GraphSeeder.SeedMarcheAsync(db, "M-002");
+        var service = new MarcheService(db.UnitOfWork);
+
+        var premier = await service.AjouterElementAsync("M-001", new ElementMarche
+        {
+            CodeElement = "CODE-MANUEL-IGNORE",
+            Libelle = "Ligne 1", Quantite = 1m
+        });
+        var deuxieme = await service.AjouterElementAsync("M-001", new ElementMarche
+        {
+            Libelle = "Ligne 2", Quantite = 1m
+        });
+        var autreMarche = await service.AjouterElementAsync("M-002", new ElementMarche
+        {
+            Libelle = "Ligne 1", Quantite = 1m
+        });
+
+        Assert.StartsWith("AUTO-", premier.CodeElement);
+        Assert.EndsWith("000001", premier.CodeElement);
+        Assert.EndsWith("000002", deuxieme.CodeElement);
+        Assert.EndsWith("000001", autreMarche.CodeElement);
+        Assert.NotEqual(premier.CodeElement, autreMarche.CodeElement);
+    }
+
+    [Fact]
     public async Task ModifierAsync_refuse_un_objet_vide()
     {
         await using var db = await TestDatabase.CreateAsync();
@@ -113,9 +142,8 @@ public class MarcheServiceTests
         await using var db = await TestDatabase.CreateAsync();
         await GraphSeeder.SeedMarcheAsync(db);
         var service = new MarcheService(db.UnitOfWork);
-        await service.AjouterElementAsync("M-001", new ElementMarche
+        var ajoute = await service.AjouterElementAsync("M-001", new ElementMarche
         {
-            CodeElement = "ART-1",
             Libelle = "Article 1",
             PrixUnitaire = 1_000m,
             Quantite = 2m,
@@ -124,7 +152,7 @@ public class MarcheServiceTests
 
         await service.ModifierElementAsync("M-001", new ElementMarche
         {
-            CodeElement = "ART-1",
+            CodeElement = ajoute.CodeElement,
             Libelle = "Article 1 (révisé)",
             PrixUnitaire = 1_200m,
             Quantite = 3m,
@@ -156,15 +184,14 @@ public class MarcheServiceTests
         await using var db = await TestDatabase.CreateAsync();
         await GraphSeeder.SeedMarcheAsync(db);
         var service = new MarcheService(db.UnitOfWork);
-        await service.AjouterElementAsync("M-001", new ElementMarche
+        var ajoute = await service.AjouterElementAsync("M-001", new ElementMarche
         {
-            CodeElement = "ART-1",
             Libelle = "Article 1",
             PrixUnitaire = 1_000m,
             Quantite = 2m
         });
 
-        await service.SupprimerElementAsync("M-001", "ART-1");
+        await service.SupprimerElementAsync("M-001", ajoute.CodeElement);
 
         var marche = await service.ObtenirAsync("M-001");
         Assert.Empty(marche.Elements);

@@ -56,7 +56,7 @@ Fenêtre unique avec **menu latéral**, une page par module :
 1. **Tableau de bord** — KPI, filtres, alertes cliquables et synthèse visuelle des marchés.
 2. **Plan de Passation (PPM)** — liste des plans, ouverture du détail, lignes de passation et mise à jour de l'en-tête.
 3. **DAO & Attribution** — liste des dossiers avec compteurs, ouverture du détail, candidats et acheteurs DAO numérotés.
-4. **Marchés** — liste des marchés avec compteurs, ouverture du détail et éléments du bordereau.
+4. **Marchés** — liste des marchés avec compteurs, ouverture du détail et éléments du bordereau. Les lignes peuvent être ajoutées une par une ou importées depuis un classeur Excel XLSX (premier onglet : Libellé, Prix unitaire, Quantité, Unité) avec aperçu et validation. Modèle : [Bordereau-Marche-Exemple.xlsx](docs/exemples/Bordereau-Marche-Exemple.xlsx).
 5. **Suivi d'exécution** — liste des marchés suivis, ouverture du détail, OS, TEF, avenants, réceptions et clôture.
 6. **Sauvegarde (administrateur PRMP)** — export/restauration du fichier SQLite (clé USB).
 
