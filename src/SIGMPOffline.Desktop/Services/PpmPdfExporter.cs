@@ -20,7 +20,7 @@ public static class PpmPdfExporter
     private const float LargeurUtile = LargeurPage - (2 * Marge);
 
     private const float RemplissageCellule = 2.5f;
-    private const float HauteurBlocTitre = 38f;
+    private const float HauteurBlocTitre = 62f;
     private const float HauteurGroupe = 12f;
     private const float HauteurSousEntete = 40f;
     private const float HauteurEntete = HauteurGroupe + HauteurSousEntete;
@@ -241,7 +241,15 @@ public static class PpmPdfExporter
     private static void DessinerBlocTitre(
         SKCanvas canvas, PpmEntete entete, string? nomPrmp, Polices polices, SKPaint encre, SKPaint trait)
     {
-        var baseHaute = Marge + 8f;
+        // Titre du document, centré en haut de page ; l'année est celle de l'exercice du plan.
+        var titre = $"PLAN DE PASSATION DES MARCHES POUR L'ANNEE {entete.AnneeExercice}";
+        var largeurTitre = polices.TitreDocument.MeasureText(titre);
+        var xTitre = (LargeurPage - largeurTitre) / 2f;
+        var baseTitre = Marge + 10f;
+        canvas.DrawText(titre, xTitre, baseTitre, polices.TitreDocument, encre);
+        canvas.DrawLine(xTitre, baseTitre + 2f, xTitre + largeurTitre, baseTitre + 2f, trait);
+
+        var baseHaute = Marge + 36f;
         var baseBasse = baseHaute + 12f;
 
         // Gauche : autorité contractante et nom de la PRMP.
@@ -517,6 +525,8 @@ public static class PpmPdfExporter
 
         public SKFont Entete { get; } = new(Grasse, 6f);
 
+        public SKFont TitreDocument { get; } = new(Grasse, 12f);
+
         public SKFont Titre { get; } = new(Normale, 8f);
 
         public SKFont TitreGras { get; } = new(Grasse, 8f);
@@ -527,6 +537,7 @@ public static class PpmPdfExporter
         {
             Corps.Dispose();
             Entete.Dispose();
+            TitreDocument.Dispose();
             Titre.Dispose();
             TitreGras.Dispose();
             Pied.Dispose();
