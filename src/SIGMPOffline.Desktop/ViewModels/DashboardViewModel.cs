@@ -2,6 +2,8 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SIGMPOffline.Desktop.Services;
+using SIGMPOffline.Domain.Common;
 using SIGMPOffline.Domain.Enums;
 using SIGMPOffline.Services.Abstractions;
 using SIGMPOffline.Services.Models;
@@ -15,12 +17,28 @@ public partial class DashboardViewModel : ViewModelBase, IPageViewModel
     private const int TailleApercu = 5;
     private static readonly CultureInfo CultureFrancaise = CultureInfo.GetCultureInfo("fr-FR");
 
+    private const string VueTrimestre = "Par trimestre";
+    private const string VueService = "Par service bénéficiaire";
+
     private readonly IScopeRunner _scopeRunner;
+    private readonly IFilePickerService? _fichiers;
+    private readonly IDialogService? _dialogues;
     private readonly SemaphoreSlim _chargement = new(1, 1);
     private bool _suspendreChargement;
+    private DashboardFinancier _financier = DashboardFinancier.Vide;
 
-    public DashboardViewModel(IScopeRunner scopeRunner)
-        => _scopeRunner = scopeRunner ?? throw new ArgumentNullException(nameof(scopeRunner));
+    /// <param name="scopeRunner">Exécuteur de services dans un scope.</param>
+    /// <param name="fichiers">Boîte « Enregistrer sous » pour l'export de la synthèse (fournie par l'injection de dépendances).</param>
+    /// <param name="dialogues">Messages utilisateur (fournis par l'injection de dépendances).</param>
+    public DashboardViewModel(
+        IScopeRunner scopeRunner,
+        IFilePickerService? fichiers = null,
+        IDialogService? dialogues = null)
+    {
+        _scopeRunner = scopeRunner ?? throw new ArgumentNullException(nameof(scopeRunner));
+        _fichiers = fichiers;
+        _dialogues = dialogues;
+    }
 
     /// <summary>Demande l'ouverture d'un marché dans le module Suivi d'exécution.</summary>
     public event EventHandler<string>? MarcheDemandee;
@@ -43,6 +61,16 @@ public partial class DashboardViewModel : ViewModelBase, IPageViewModel
     /// <summary>Échéances des trois prochains mois.</summary>
     public ObservableCollection<EcheanceMois> EcheancesMois { get; } = new();
 
+    /// <summary>Consommation budgétaire affichée dans l'histogramme (trimestres ou services selon la vue).</summary>
+    public ObservableCollection<ConsommationBudgetaire> Consommation { get; } = new();
+
+    /// <summary>Ventilation financière par nature de marché.</summary>
+    public ObservableCollection<ConsommationBudgetaire> ConsommationNatures { get; } = new();
+
+    /// <summary>Marchés proches du plafond d'avenants ou l'ayant dépassé.</summary>
+    public ObservableCollection<AlerteAvenant> AlertesAvenants { get; } = new();
+
+    [ObservableProperty] private string _vueConsommation = VueTrimestre;
     [ObservableProperty] private int _totalMarches;
     [ObservableProperty] private int _marchesEnCours;
     [ObservableProperty] private int _marchesClotures;
@@ -65,6 +93,8 @@ public partial class DashboardViewModel : ViewModelBase, IPageViewModel
     public IReadOnlyList<string> StatutsDisponibles { get; } = new[]
         { "Tous", "Non démarré", "En cours", "Réception provisoire", "Réception définitive", "Clôturé", "Résilié", "Annulé" };
 
+    public IReadOnlyList<string> VuesConsommation { get; } = new[] { VueTrimestre, VueService };
+
     public IReadOnlyList<string> PeriodesDisponibles { get; } = new[] { "7 jours", "30 jours", "60 jours", "90 jours" };
 
     /// <summary>Taux de clôture formaté.</summary>
@@ -80,6 +110,18 @@ public partial class DashboardViewModel : ViewModelBase, IPageViewModel
     public string TitreAlertes => $"Marchés en retard ({Alertes.Count})";
 
     public string TitreEcheances => $"Échéances à {NombreJoursEcheances} jours ({Echeances.Count})";
+
+    public string TitreAvenants => $"Avenants à surveiller ({AlertesAvenants.Count})";
+
+    /// <summary>Rappel des seuils appliqués aux alertes d'avenants.</summary>
+    public string LegendeSeuilsAvenants
+        => $"Seuils : montant {SeuilsAvenants.SeuilMontantPourcent:0.#} % · délai {SeuilsAvenants.SeuilDelaiPourcent:0.#} % — orange dès {SeuilsAvenants.RatioPreAlerte * 100m:0} % du seuil, rouge au seuil.";
+
+    /// <summary>Échelle maximale (prévisionnel ou engagé) de l'histogramme de consommation.</summary>
+    public double MaximumConsommation => Maximum(Consommation);
+
+    /// <summary>Échelle maximale du graphique par nature de marché.</summary>
+    public double MaximumNatures => Maximum(ConsommationNatures);
 
     public string TitreIncomplets => $"Données de suivi à compléter ({MarchesIncomplets.Count})";
 
@@ -153,6 +195,9 @@ public partial class DashboardViewModel : ViewModelBase, IPageViewModel
             foreach (var mois in instantane.EcheancesParMois)
                 EcheancesMois.Add(mois);
 
+            _financier = instantane.Financier ?? DashboardFinancier.Vide;
+            ReconstruireFinancier();
+
             var exercices = instantane.Exercices;
             var libellesExercices = new List<string> { "Tous" };
             libellesExercices.AddRange(exercices.Select(exercice => exercice.ToString()));
@@ -187,6 +232,16 @@ public partial class DashboardViewModel : ViewModelBase, IPageViewModel
             _chargement.Release();
         }
     }
+
+    /// <summary>Exporte la synthèse du tableau de bord en PDF, prête à imprimer pour la CRM.</summary>
+    [RelayCommand]
+    private Task ExporterSynthesePdf()
+        => ExporterSyntheseAsync("pdf", SynthesePdfExporter.Ecrire);
+
+    /// <summary>Exporte la synthèse du tableau de bord en classeur Excel.</summary>
+    [RelayCommand]
+    private Task ExporterSyntheseExcel()
+        => ExporterSyntheseAsync("xlsx", SyntheseExcelExporter.Ecrire);
 
     [RelayCommand]
     private async Task ReinitialiserFiltres()
@@ -223,6 +278,8 @@ public partial class DashboardViewModel : ViewModelBase, IPageViewModel
 
     [RelayCommand]
     private void BasculerIncomplets() => AfficherTousIncomplets = !AfficherTousIncomplets;
+
+    partial void OnVueConsommationChanged(string value) => ReconstruireConsommation();
 
     partial void OnExerciceFiltreChanged(string value)
     {
@@ -276,6 +333,101 @@ public partial class DashboardViewModel : ViewModelBase, IPageViewModel
             : null;
         return new DashboardFiltre(exercice, statut, NombreJoursEcheances);
     }
+
+    private async Task ExporterSyntheseAsync(string extension, Action<string, SyntheseTableauDeBord> ecrire)
+    {
+        if (_fichiers is null)
+        {
+            return;
+        }
+
+        var synthese = ConstruireSynthese();
+        var exercice = synthese.Exercice.All(char.IsDigit) ? synthese.Exercice : "tous";
+        var chemin = await _fichiers.EnregistrerFichierAsync(
+            "Exporter la synthèse du tableau de bord",
+            $"Synthese-tableau-de-bord-{exercice}-{synthese.DateEdition:yyyyMMdd}.{extension}",
+            extension);
+        if (string.IsNullOrWhiteSpace(chemin))
+        {
+            return;
+        }
+
+        try
+        {
+            EstOccupe = true;
+            Erreur = null;
+            await Task.Run(() => ecrire(chemin, synthese));
+
+            if (_dialogues is not null)
+            {
+                await _dialogues.InformerAsync("Export réussi", $"Synthèse exportée : {chemin}");
+            }
+        }
+        catch (Exception ex)
+        {
+            Erreur = ex.Message;
+            if (_dialogues is not null)
+            {
+                await _dialogues.InformerAsync("Export impossible", ex.Message);
+            }
+        }
+        finally
+        {
+            EstOccupe = false;
+        }
+    }
+
+    private SyntheseTableauDeBord ConstruireSynthese()
+        => new(
+            ExerciceFiltre == "Tous" ? "Tous les exercices" : ExerciceFiltre,
+            StatutFiltre == "Tous" ? "Tous les statuts" : StatutFiltre,
+            DateTime.Now,
+            new DashboardKpi(
+                TotalMarches, MarchesEnCours, MarchesClotures,
+                MarchesEnRetard, MarchesNonDemarres, MarchesEnReception),
+            _financier.ParTrimestre,
+            _financier.ParService,
+            ConsommationNatures.ToList(),
+            _financier.Avenants,
+            Alertes.ToList());
+
+    private void ReconstruireFinancier()
+    {
+        ReconstruireConsommation();
+
+        ConsommationNatures.Clear();
+        foreach (var nature in _financier.ParNature)
+        {
+            ConsommationNatures.Add(new ConsommationBudgetaire(
+                Libelles.Pour(nature.Nature), nature.Previsionnel, nature.Engage));
+        }
+
+        AlertesAvenants.Clear();
+        foreach (var alerte in _financier.Avenants)
+        {
+            AlertesAvenants.Add(alerte);
+        }
+
+        OnPropertyChanged(nameof(MaximumNatures));
+        OnPropertyChanged(nameof(TitreAvenants));
+    }
+
+    private void ReconstruireConsommation()
+    {
+        Consommation.Clear();
+        var source = VueConsommation == VueService ? _financier.ParService : _financier.ParTrimestre;
+        foreach (var ligne in source)
+        {
+            Consommation.Add(ligne);
+        }
+
+        OnPropertyChanged(nameof(MaximumConsommation));
+    }
+
+    private static double Maximum(IReadOnlyCollection<ConsommationBudgetaire> lignes)
+        => lignes.Count == 0
+            ? 1d
+            : Math.Max(1d, lignes.Max(ligne => Math.Max(ligne.PrevisionnelValeur, ligne.EngageValeur)));
 
     private void NotifierSections()
     {

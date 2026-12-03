@@ -11,11 +11,13 @@ namespace SIGMPOffline.Services.Dashboard;
 public class DashboardService : IDashboardService
 {
     private readonly IMarcheRepository _marches;
+    private readonly IPpmRepository _ppm;
 
     public DashboardService(IUnitOfWork unitOfWork)
     {
         ArgumentNullException.ThrowIfNull(unitOfWork);
         _marches = unitOfWork.Marches;
+        _ppm = unitOfWork.Ppm;
     }
 
     /// <inheritdoc />
@@ -29,6 +31,12 @@ public class DashboardService : IDashboardService
         var aujourdhui = DateOnly.FromDateTime(DateTime.Today);
         var joursEcheances = filtre?.JoursEcheances ?? 30;
 
+        // Le volet financier ignore le filtre de statut : le prévisionnel d'un exercice se compare
+        // à tout ce qui a été engagé sur cet exercice, quel que soit l'état d'avancement des marchés.
+        var details = await _ppm.ListerDetailsAvecBeneficiairesAsync(filtre?.AnneeExercice, cancellationToken);
+        var marchesExercice = AppliquerFiltre(tousLesMarches, filtre is null ? null : filtre with { Statut = null });
+        var financier = CalculsFinanciers.Calculer(details, marchesExercice, marches);
+
         return new DashboardInstantane(
             CalculerKpi(marches, aujourdhui),
             CalculerAlertes(marches, aujourdhui),
@@ -36,7 +44,8 @@ public class DashboardService : IDashboardService
             CalculerIncomplets(marches),
             CalculerRepartition(marches),
             CalculerEcheancesParMois(marches, aujourdhui),
-            CalculerExercices(tousLesMarches));
+            CalculerExercices(tousLesMarches),
+            financier);
     }
 
     /// <inheritdoc />

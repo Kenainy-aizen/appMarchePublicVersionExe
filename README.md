@@ -53,7 +53,7 @@ la base contient déjà des données).
 
 Fenêtre unique avec **menu latéral**, une page par module :
 
-1. **Tableau de bord** — KPI, filtres, alertes cliquables et synthèse visuelle des marchés.
+1. **Tableau de bord** — KPI, filtres, alertes cliquables et synthèse visuelle des marchés. Il affiche aussi la consommation budgétaire (prévisionnel du PPM contre engagé, par trimestre ou par service bénéficiaire), la ventilation par nature de marché, les alertes de plafonnement des avenants (orange à 80 % du seuil, rouge au seuil ; seuils dans `SeuilsAvenants.cs`) et exporte une synthèse imprimable en PDF ou en Excel pour la CRM.
 2. **Plan de Passation (PPM)** — liste des plans, ouverture du détail, lignes de passation et mise à jour de l'en-tête. Le détail d'un plan s'exporte en PDF (A4 paysage, au format du document officiel : en-tête, lignes avec bénéficiaires, zone de signature de la PRMP).
 3. **DAO & Attribution** — liste des dossiers avec compteurs, ouverture du détail, candidats et acheteurs DAO numérotés.
 4. **Marchés** — liste des marchés avec compteurs, ouverture du détail et éléments du bordereau. Les unités se choisissent dans une liste, le bordereau s'exporte en Excel et les lignes peuvent être importées depuis un classeur XLSX (premier onglet : Libellé, Prix unitaire, Quantité, Unité) avec aperçu et validation. Modèle : [Bordereau-Marche-Exemple.xlsx](docs/exemples/Bordereau-Marche-Exemple.xlsx).

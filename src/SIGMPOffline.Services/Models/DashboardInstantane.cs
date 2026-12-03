@@ -11,6 +11,7 @@ namespace SIGMPOffline.Services.Models;
 /// <param name="Repartition">Répartition des marchés filtrés par statut.</param>
 /// <param name="EcheancesParMois">Échéances des trois prochains mois.</param>
 /// <param name="Exercices">Exercices présents dans la province (non filtrés).</param>
+/// <param name="Financier">Consommation budgétaire et alertes d'avenants ; <c>null</c> si non calculé.</param>
 public sealed record DashboardInstantane(
     DashboardKpi Kpi,
     IReadOnlyList<AlerteRetard> Alertes,
@@ -18,4 +19,5 @@ public sealed record DashboardInstantane(
     IReadOnlyList<MarcheIncomplet> Incomplets,
     IReadOnlyList<RepartitionStatut> Repartition,
     IReadOnlyList<EcheanceMois> EcheancesParMois,
-    IReadOnlyList<int> Exercices);
+    IReadOnlyList<int> Exercices,
+    DashboardFinancier? Financier = null);

@@ -39,4 +39,18 @@ public class PpmRepository : Repository<PpmEntete>, IPpmRepository
             .OrderByDescending(x => x.AnneeExercice)
             .ThenByDescending(x => x.DateElaboration)
             .ToListAsync(cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<PpmDetail>> ListerDetailsAvecBeneficiairesAsync(
+        int? annee = null, CancellationToken cancellationToken = default)
+    {
+        var entetes = await Set
+            .AsNoTracking()
+            .Where(x => annee == null || x.AnneeExercice == annee)
+            .Include(x => x.Details)
+                .ThenInclude(x => x.Beneficiaires)
+            .ToListAsync(cancellationToken);
+
+        return entetes.SelectMany(x => x.Details).ToList();
+    }
 }

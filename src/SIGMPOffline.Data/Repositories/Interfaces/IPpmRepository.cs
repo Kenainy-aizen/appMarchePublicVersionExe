@@ -13,4 +13,7 @@ public interface IPpmRepository : IRepository<PpmEntete>
 
     /// <summary>Liste les PPM avec leurs lignes pour les tableaux agrégés.</summary>
     Task<IReadOnlyList<PpmEntete>> ListerAvecDetailsAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Liste les lignes de détail (avec leurs bénéficiaires) de tous les plans, ou de ceux d'un exercice.</summary>
+    Task<IReadOnlyList<PpmDetail>> ListerDetailsAvecBeneficiairesAsync(int? annee = null, CancellationToken cancellationToken = default);
 }

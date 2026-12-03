@@ -30,6 +30,14 @@
         <Style Selector="Button.row-link:pointerover">
             <Setter Property="Opacity" Value="0.9" />
         </Style>
+        <Style Selector="Border.avenant-attention">
+            <Setter Property="Background" Value="{DynamicResource WarningSurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource WarningBorderBrush}" />
+        </Style>
+        <Style Selector="Border.avenant-depassement">
+            <Setter Property="Background" Value="{DynamicResource DangerSurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DangerBorderBrush}" />
+        </Style>
     </UserControl.Styles>
 
     <ScrollViewer>
@@ -48,6 +56,12 @@
                                VerticalAlignment="Center" />
                     <Button Classes="ghost" Content="Actualiser"
                             Command="{Binding ChargerCommand}"
+                            IsEnabled="{Binding !EstOccupe}" />
+                    <Button Classes="ghost" Content="Synthèse PDF"
+                            Command="{Binding ExporterSynthesePdfCommand}"
+                            IsEnabled="{Binding !EstOccupe}" />
+                    <Button Classes="ghost" Content="Synthèse Excel"
+                            Command="{Binding ExporterSyntheseExcelCommand}"
                             IsEnabled="{Binding !EstOccupe}" />
                 </StackPanel>
             </Grid>
@@ -280,6 +294,149 @@
                     </StackPanel>
                 </Border>
             </Grid>
+
+            <!-- Consommation budgétaire -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <Border Classes="card">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <TextBlock Classes="section-title" Text="Consommation budgétaire" VerticalAlignment="Center" />
+                            <ComboBox Grid.Column="1" MinWidth="190"
+                                      ItemsSource="{Binding VuesConsommation}"
+                                      SelectedItem="{Binding VueConsommation}" />
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="14">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <Border Width="10" Height="10" CornerRadius="2" VerticalAlignment="Center"
+                                        Background="{DynamicResource InfoBrush}" />
+                                <TextBlock Classes="legende" Text="Prévisionnel (PPM)" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <Border Width="10" Height="10" CornerRadius="2" VerticalAlignment="Center"
+                                        Background="{DynamicResource SuccessBrush}" />
+                                <TextBlock Classes="legende" Text="Engagé (marchés, avenants inclus)" />
+                            </StackPanel>
+                        </StackPanel>
+                        <Border Classes="empty" IsVisible="{Binding !Consommation.Count}">
+                            <TextBlock Text="Aucune donnée budgétaire pour ces filtres." />
+                        </Border>
+                        <ItemsControl ItemsSource="{Binding Consommation}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:ConsommationBudgetaire">
+                                    <Grid ColumnDefinitions="96,*,170" ColumnSpacing="10" Margin="0,4">
+                                        <TextBlock Classes="muted" Text="{Binding Libelle}"
+                                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                                   ToolTip.Tip="{Binding Libelle}" />
+                                        <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                                            <ProgressBar Minimum="0"
+                                                         Maximum="{Binding $parent[UserControl].DataContext.MaximumConsommation}"
+                                                         Value="{Binding PrevisionnelValeur}"
+                                                         Height="8" MinWidth="0"
+                                                         Foreground="{DynamicResource InfoBrush}" />
+                                            <ProgressBar Minimum="0"
+                                                         Maximum="{Binding $parent[UserControl].DataContext.MaximumConsommation}"
+                                                         Value="{Binding EngageValeur}"
+                                                         Height="8" MinWidth="0"
+                                                         Foreground="{DynamicResource SuccessBrush}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Spacing="1" VerticalAlignment="Center">
+                                            <TextBlock Classes="legende" Text="{Binding PrevisionnelAffiche}" />
+                                            <TextBlock Classes="legende" FontWeight="SemiBold"
+                                                       Text="{Binding EngageAffiche}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Classes="card">
+                    <StackPanel Spacing="12">
+                        <TextBlock Classes="section-title" Text="Ventilation par nature de marché" />
+                        <TextBlock Classes="legende"
+                                   Text="Fournitures, travaux, prestations intellectuelles et services : prévisionnel cumulé contre engagé." />
+                        <ItemsControl ItemsSource="{Binding ConsommationNatures}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:ConsommationBudgetaire">
+                                    <Grid ColumnDefinitions="96,*,170" ColumnSpacing="10" Margin="0,4">
+                                        <TextBlock Classes="muted" Text="{Binding Libelle}"
+                                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                                   ToolTip.Tip="{Binding Libelle}" />
+                                        <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                                            <ProgressBar Minimum="0"
+                                                         Maximum="{Binding $parent[UserControl].DataContext.MaximumNatures}"
+                                                         Value="{Binding PrevisionnelValeur}"
+                                                         Height="8" MinWidth="0"
+                                                         Foreground="{DynamicResource InfoBrush}" />
+                                            <ProgressBar Minimum="0"
+                                                         Maximum="{Binding $parent[UserControl].DataContext.MaximumNatures}"
+                                                         Value="{Binding EngageValeur}"
+                                                         Height="8" MinWidth="0"
+                                                         Foreground="{DynamicResource SuccessBrush}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Spacing="1" VerticalAlignment="Center">
+                                            <TextBlock Classes="legende" Text="{Binding PrevisionnelAffiche}" />
+                                            <TextBlock Classes="legende" FontWeight="SemiBold"
+                                                       Text="{Binding EngageAffiche}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Alertes de plafonnement des avenants -->
+            <Border Classes="card">
+                <StackPanel Spacing="12">
+                    <StackPanel Spacing="2">
+                        <TextBlock Classes="section-title" Text="{Binding TitreAvenants}" />
+                        <TextBlock Classes="legende" Text="{Binding LegendeSeuilsAvenants}" TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <Border Classes="empty" IsVisible="{Binding !AlertesAvenants.Count}">
+                        <TextBlock Text="Aucun marché proche du plafond d'avenants." />
+                    </Border>
+
+                    <ItemsControl ItemsSource="{Binding AlertesAvenants}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="models:AlerteAvenant">
+                                <Button Classes="row-link" Margin="0,3"
+                                        Command="{Binding $parent[UserControl].DataContext.OuvrirMarcheCommand}"
+                                        CommandParameter="{Binding RefMarche}">
+                                    <Border BorderThickness="1" CornerRadius="8" Padding="14,10"
+                                            Classes.avenant-attention="{Binding EstAttention}"
+                                            Classes.avenant-depassement="{Binding EstDepassement}">
+                                        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="14">
+                                            <StackPanel Grid.Column="0" Spacing="2">
+                                                <TextBlock Text="{Binding RefMarche}" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                <TextBlock Text="{Binding ObjetMarche}" Classes="secondaire" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                                <TextBlock Classes="legende" Text="{Binding ResumeMontant}" />
+                                                <TextBlock Classes="legende" Text="{Binding ResumeDelai}" />
+                                            </StackPanel>
+                                            <Border Grid.Column="2" Padding="10,3" VerticalAlignment="Center"
+                                                    Classes="badge warning" IsVisible="{Binding EstAttention}">
+                                                <TextBlock Text="{Binding LibelleNiveau}" />
+                                            </Border>
+                                            <Border Grid.Column="2" Padding="10,3" VerticalAlignment="Center"
+                                                    Classes="badge danger" IsVisible="{Binding EstDepassement}">
+                                                <TextBlock Text="{Binding LibelleNiveau}" />
+                                            </Border>
+                                            <TextBlock Grid.Column="3" Text="Ouvrir →" Classes="accent"
+                                                       VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
 
             <!-- Alertes de retard (priorité haute) -->
             <Border Classes="card">
