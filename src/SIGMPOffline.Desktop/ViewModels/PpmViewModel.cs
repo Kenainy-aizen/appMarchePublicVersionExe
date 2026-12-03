@@ -18,16 +18,27 @@ public partial class PpmViewModel : PageViewModelBase
 {
     private readonly IScopeRunner _scopeRunner;
     private readonly IDialogService _dialogues;
+    private readonly IFilePickerService? _fichiers;
+    private readonly IAuthService? _auth;
 
     // Un seul chargement de détail à la fois : évite deux lectures concurrentes.
     private readonly SemaphoreSlim _chargementDetails = new(1, 1);
     private bool _chargementDetailsSuspendu;
 
-    public PpmViewModel(IScopeRunner scopeRunner, IDialogService dialogues, ModeLectureService modeLecture)
+    /// <param name="fichiers">Boîte « Enregistrer sous » pour l'export PDF (fournie par l'injection de dépendances).</param>
+    /// <param name="auth">Session courante, pour imprimer le nom de la PRMP sur le PDF (fournie par l'injection de dépendances).</param>
+    public PpmViewModel(
+        IScopeRunner scopeRunner,
+        IDialogService dialogues,
+        ModeLectureService modeLecture,
+        IFilePickerService? fichiers = null,
+        IAuthService? auth = null)
         : base(modeLecture)
     {
         _scopeRunner = scopeRunner ?? throw new ArgumentNullException(nameof(scopeRunner));
         _dialogues = dialogues ?? throw new ArgumentNullException(nameof(dialogues));
+        _fichiers = fichiers;
+        _auth = auth;
 
         Entetes.CollectionChanged += (_, _) =>
         {
@@ -440,6 +451,51 @@ public partial class PpmViewModel : PageViewModelBase
             EstEnVueDetail = false;
             EnteteSelectionne = null;
             await ChargerAsync();
+        }
+    }
+
+    // ---------- Export PDF ----------
+
+    /// <summary>Exporte le plan ouvert (en-tête et toutes ses lignes) au format PDF.</summary>
+    [RelayCommand]
+    private async Task ExporterPdf()
+    {
+        if (EnteteSelectionne is not { } entete || _fichiers is null)
+        {
+            return;
+        }
+
+        var nomFichier = new string(entete.NumPPM.Where(char.IsLetterOrDigit).ToArray());
+        var chemin = await _fichiers.EnregistrerFichierAsync(
+            "Exporter le plan de passation en PDF",
+            $"PPM-{nomFichier}.pdf",
+            "pdf");
+        if (string.IsNullOrWhiteSpace(chemin))
+        {
+            return;
+        }
+
+        try
+        {
+            EstOccupe = true;
+            Erreur = null;
+            Message = null;
+
+            var lignes = Details.ToArray();
+            var nomPrmp = _auth?.Configuration?.NomProprietairePRMP;
+            await Task.Run(() => PpmPdfExporter.Ecrire(chemin, entete, lignes, nomPrmp));
+
+            Message = $"Plan exporté en PDF : {chemin}";
+            await _dialogues.InformerAsync("Export réussi", Message);
+        }
+        catch (Exception ex)
+        {
+            Erreur = ex.Message;
+            await _dialogues.InformerAsync("Export impossible", ex.Message);
+        }
+        finally
+        {
+            EstOccupe = false;
         }
     }
 

@@ -214,7 +214,10 @@
                             IsEnabled="{Binding PeutAgir}" Margin="0,0,8,0" />
                     <Button Content="Enregistrer une mise à jour"
                             Command="{Binding EnregistrerMiseAJourCommand}"
-                            IsEnabled="{Binding PeutAgir}" />
+                            IsEnabled="{Binding PeutAgir}" Margin="0,0,8,0" />
+                    <Button Content="Exporter en PDF"
+                            Command="{Binding ExporterPdfCommand}" Classes="accent"
+                            IsEnabled="{Binding !EstOccupe}" />
                 </WrapPanel>
             </StackPanel>
 
