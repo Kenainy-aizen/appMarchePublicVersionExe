@@ -30,11 +30,6 @@
         <Style Selector="Button.row-link:pointerover">
             <Setter Property="Opacity" Value="0.9" />
         </Style>
-        <Style Selector="TextBlock.kpi-money">
-            <Setter Property="FontSize" Value="18" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-        </Style>
     </UserControl.Styles>
 
     <ScrollViewer>
@@ -89,151 +84,165 @@
             </Border>
 
             <!-- Indicateurs clés -->
-            <WrapPanel Orientation="Horizontal">
+            <UniformGrid Columns="3">
 
-                <Border Classes="card" Width="232" Margin="0,0,12,12">
-                    <StackPanel Orientation="Horizontal" Spacing="14">
-                        <Border Width="46" Height="46" CornerRadius="10" VerticalAlignment="Center"
-                                Background="{DynamicResource AccentSubtleBrush}">
-                            <PathIcon Width="20" Height="20"
+                <Border Classes="card" Margin="0,0,12,12">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <StackPanel Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Classes="kpi-label" Text="Marchés" />
+                            <TextBlock Classes="kpi-value" Text="{Binding TotalMarches}" />
+                            <TextBlock Classes="legende" Text="tous statuts" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Border Grid.Column="1" Width="{DynamicResource TailleTuileKpi}"
+                                Height="{DynamicResource TailleTuileKpi}"
+                                CornerRadius="{DynamicResource RadiusControl}"
+                                Background="{DynamicResource AccentSubtleBrush}"
+                                VerticalAlignment="Center">
+                            <PathIcon Width="18" Height="18"
                                       HorizontalAlignment="Center" VerticalAlignment="Center"
                                       Foreground="{DynamicResource AccentBrush}"
                                       Data="M4 4 H11 V11 H4 Z M13 4 H20 V11 H13 Z M4 13 H11 V20 H4 Z M13 13 H20 V20 H13 Z" />
                         </Border>
-                        <StackPanel VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Classes="kpi-label" Text="Marchés" />
-                            <TextBlock Classes="kpi-value" Text="{Binding TotalMarches}" />
-                            <TextBlock Classes="legende" Text="tous statuts" />
-                        </StackPanel>
-                    </StackPanel>
+                    </Grid>
                 </Border>
 
-                <Border Classes="card" Width="232" Margin="0,0,12,12">
-                    <StackPanel Orientation="Horizontal" Spacing="14">
-                        <Border Width="46" Height="46" CornerRadius="10" VerticalAlignment="Center"
-                                Background="{DynamicResource InfoSurfaceBrush}">
+                <Border Classes="card" Margin="0,0,12,12">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <StackPanel Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Classes="kpi-label" Text="En cours" />
+                            <TextBlock Classes="kpi-value" Text="{Binding MarchesEnCours}" />
+                            <TextBlock Classes="legende" Text="exécution active" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Border Grid.Column="1" Width="{DynamicResource TailleTuileKpi}"
+                                Height="{DynamicResource TailleTuileKpi}"
+                                CornerRadius="{DynamicResource RadiusControl}"
+                                Background="{DynamicResource InfoSurfaceBrush}"
+                                VerticalAlignment="Center">
                             <PathIcon Width="18" Height="18"
                                       HorizontalAlignment="Center" VerticalAlignment="Center"
                                       Foreground="{DynamicResource InfoBrush}"
                                       Data="M8 5 L19 12 L8 19 Z" />
                         </Border>
-                        <StackPanel VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Classes="kpi-label" Text="En cours" />
-                            <TextBlock Classes="kpi-value" Text="{Binding MarchesEnCours}" />
-                            <TextBlock Classes="legende" Text="exécution active" />
-                        </StackPanel>
-                    </StackPanel>
+                    </Grid>
                 </Border>
 
-                <Border Classes="card" Width="232" Margin="0,0,12,12">
-                    <StackPanel Orientation="Horizontal" Spacing="14">
-                        <Border Width="46" Height="46" CornerRadius="10" VerticalAlignment="Center"
-                                Background="{DynamicResource SuccessSurfaceBrush}">
-                            <PathIcon Width="20" Height="20"
+                <Border Classes="card" Margin="0,0,12,12">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <StackPanel Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Classes="kpi-label" Text="Clôturés" />
+                            <TextBlock Classes="kpi-value" Text="{Binding MarchesClotures}" />
+                            <TextBlock Classes="legende" Text="marchés terminés" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Border Grid.Column="1" Width="{DynamicResource TailleTuileKpi}"
+                                Height="{DynamicResource TailleTuileKpi}"
+                                CornerRadius="{DynamicResource RadiusControl}"
+                                Background="{DynamicResource SuccessSurfaceBrush}"
+                                VerticalAlignment="Center">
+                            <PathIcon Width="18" Height="18"
                                       HorizontalAlignment="Center" VerticalAlignment="Center"
                                       Foreground="{DynamicResource SuccessBrush}"
                                       Data="M10 16.2 L4.8 11 L6.2 9.6 L10 13.4 L17.8 5.6 L19.2 7 Z" />
                         </Border>
-                        <StackPanel VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Classes="kpi-label" Text="Clôturés" />
-                            <TextBlock Classes="kpi-value" Text="{Binding MarchesClotures}" />
-                            <TextBlock Classes="legende" Text="marchés terminés" />
-                        </StackPanel>
-                    </StackPanel>
+                    </Grid>
                 </Border>
 
-                <Border Classes="card" Width="232" Margin="0,0,12,12">
-                    <StackPanel Orientation="Horizontal" Spacing="14">
-                        <Border Width="46" Height="46" CornerRadius="10" VerticalAlignment="Center"
-                                Background="{DynamicResource WarningSurfaceBrush}">
-                            <PathIcon Width="20" Height="20"
+                <Border Classes="card" Margin="0,0,12,12">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <StackPanel Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Classes="kpi-label" Text="En réception" />
+                            <TextBlock Classes="kpi-value" Text="{Binding MarchesEnReception}" />
+                            <TextBlock Classes="legende" Text="provisoire ou définitive" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Border Grid.Column="1" Width="{DynamicResource TailleTuileKpi}"
+                                Height="{DynamicResource TailleTuileKpi}"
+                                CornerRadius="{DynamicResource RadiusControl}"
+                                Background="{DynamicResource WarningSurfaceBrush}"
+                                VerticalAlignment="Center">
+                            <PathIcon Width="18" Height="18"
                                       HorizontalAlignment="Center" VerticalAlignment="Center"
                                       Foreground="{DynamicResource WarningBrush}"
                                       Data="M6 2 H18 V22 H6 Z M9 6 H15 V8 H9 Z M9 10 H15 V12 H9 Z M9 14 H15 V16 H9 Z" />
                         </Border>
-                        <StackPanel VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Classes="kpi-label" Text="En réception" />
-                            <TextBlock Classes="kpi-value" Text="{Binding MarchesEnReception}" />
-                            <TextBlock Classes="legende" Text="provisoire ou définitive" />
-                        </StackPanel>
-                    </StackPanel>
+                    </Grid>
                 </Border>
 
-                <Border Classes="card" Width="232" Margin="0,0,12,12">
-                    <StackPanel Orientation="Horizontal" Spacing="14">
-                        <Border Width="46" Height="46" CornerRadius="10" VerticalAlignment="Center"
-                                Background="{DynamicResource DangerSurfaceBrush}">
-                            <PathIcon Width="20" Height="20"
+                <Border Classes="card" Margin="0,0,12,12">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <StackPanel Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Classes="kpi-label" Text="En retard" />
+                            <TextBlock Classes="kpi-value" Text="{Binding MarchesEnRetard}" />
+                            <TextBlock Classes="legende" Text="dépassement de délai" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Border Grid.Column="1" Width="{DynamicResource TailleTuileKpi}"
+                                Height="{DynamicResource TailleTuileKpi}"
+                                CornerRadius="{DynamicResource RadiusControl}"
+                                Background="{DynamicResource DangerSurfaceBrush}"
+                                VerticalAlignment="Center">
+                            <PathIcon Width="18" Height="18"
                                       HorizontalAlignment="Center" VerticalAlignment="Center"
                                       Foreground="{DynamicResource DangerBrush}"
                                       Data="M12 3 L22 20 H2 Z" />
                         </Border>
-                        <StackPanel VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Classes="kpi-label" Text="En retard" />
-                            <TextBlock Classes="kpi-value" Text="{Binding MarchesEnRetard}" />
-                            <TextBlock Classes="legende" Text="dépassement de délai" />
-                        </StackPanel>
-                    </StackPanel>
+                    </Grid>
                 </Border>
 
-                <Border Classes="card" Width="232" Margin="0,0,12,12">
-                    <StackPanel Orientation="Horizontal" Spacing="14">
-                        <Border Width="46" Height="46" CornerRadius="10" VerticalAlignment="Center"
-                                Background="{DynamicResource WarningSurfaceBrush}">
-                            <PathIcon Width="20" Height="20"
-                                      HorizontalAlignment="Center" VerticalAlignment="Center"
-                                      Foreground="{DynamicResource WarningBrush}"
-                                      Data="M4 6 H20 V8 H4 Z M4 11 H20 V13 H4 Z M4 16 H20 V18 H4 Z" />
-                        </Border>
-                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                <Border Classes="card" Margin="0,0,12,12">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <StackPanel Spacing="2" VerticalAlignment="Center">
                             <TextBlock Classes="kpi-label" Text="Non démarrés" />
                             <TextBlock Classes="kpi-value" Text="{Binding MarchesNonDemarres}" />
-                            <TextBlock Classes="legende" Text="OS non émis" />
+                            <TextBlock Classes="legende" Text="OS non émis" TextWrapping="Wrap" />
                         </StackPanel>
-                    </StackPanel>
-                </Border>
-
-                <Border Classes="card" Width="232" Margin="0,0,12,12">
-                    <StackPanel Orientation="Horizontal" Spacing="14">
-                        <Border Width="46" Height="46" CornerRadius="10" VerticalAlignment="Center"
-                                Background="{DynamicResource AccentSubtleBrush}">
-                            <PathIcon Width="20" Height="20"
+                        <Border Grid.Column="1" Width="{DynamicResource TailleTuileKpi}"
+                                Height="{DynamicResource TailleTuileKpi}"
+                                CornerRadius="{DynamicResource RadiusControl}"
+                                Background="{DynamicResource SurfaceAltBrush}"
+                                VerticalAlignment="Center">
+                            <PathIcon Width="18" Height="18"
                                       HorizontalAlignment="Center" VerticalAlignment="Center"
-                                      Foreground="{DynamicResource AccentBrush}"
-                                      Data="M10 16.2 L4.8 11 L6.2 9.6 L10 13.4 L17.8 5.6 L19.2 7 Z" />
+                                      Foreground="{DynamicResource TextSecondaryBrush}"
+                                      Data="M4 6 H20 V8 H4 Z M4 11 H20 V13 H4 Z M4 16 H20 V18 H4 Z" />
                         </Border>
-                        <StackPanel VerticalAlignment="Center" Spacing="4" Width="140">
-                            <TextBlock Classes="kpi-label" Text="Taux de clôture" />
-                            <TextBlock Classes="kpi-money" Text="{Binding TauxClotureAffiche}" />
-                            <ProgressBar Minimum="0" Maximum="100"
-                                         Value="{Binding TauxClotureValeur}"
-                                         Height="6"
-                                         MinWidth="0"
-                                         Foreground="{DynamicResource AccentBrush}" />
-                        </StackPanel>
-                    </StackPanel>
+                    </Grid>
                 </Border>
 
-            </WrapPanel>
+            </UniformGrid>
 
             <!-- Synthèse visuelle -->
             <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                 <Border Classes="card">
                     <StackPanel Spacing="12">
                         <TextBlock Classes="section-title" Text="Répartition par statut" />
+                        <StackPanel Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="legende" Text="Taux de clôture" />
+                                <TextBlock Grid.Column="1" Classes="legende" FontWeight="SemiBold"
+                                           Text="{Binding TauxClotureAffiche}" />
+                            </Grid>
+                            <ProgressBar Minimum="0" Maximum="100"
+                                         Value="{Binding TauxClotureValeur}"
+                                         Height="6" MinWidth="0"
+                                         VerticalAlignment="Center"
+                                         Foreground="{DynamicResource AccentBrush}" />
+                        </StackPanel>
                         <Border Classes="empty" IsVisible="{Binding !Repartition.Count}">
                             <TextBlock Text="Aucun marché à répartir pour ces filtres." />
                         </Border>
                         <ItemsControl ItemsSource="{Binding Repartition}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="models:RepartitionStatut">
-                                    <Grid ColumnDefinitions="150,*,52,36" ColumnSpacing="10" Margin="0,3">
+                                    <Grid ColumnDefinitions="Auto,*,52,36" ColumnSpacing="10" Margin="0,3">
                                         <TextBlock Classes="muted" TextTrimming="CharacterEllipsis"
+                                                   MaxWidth="170"
                                                    Text="{Binding Statut, Converter={StaticResource EnumLibelle}}" />
                                         <ProgressBar Grid.Column="1" Minimum="0" Maximum="100"
                                                      Value="{Binding Pourcentage}" Height="8"
+                                                     MinWidth="0"
                                                      VerticalAlignment="Center"
-                                                     Foreground="{DynamicResource AccentBrush}" />
+                                                     Classes.termine="{Binding EstTermine}"
+                                                     Classes.encours="{Binding EstEnCours}"
+                                                     Classes.neutre="{Binding EstNonDemarre}"
+                                                     Classes.interrompu="{Binding EstInterrompu}" />
                                         <TextBlock Grid.Column="2" Classes="muted"
                                                    HorizontalAlignment="Right"
                                                    Text="{Binding Pourcentage, StringFormat='{}{0:0.#} %'}" />
@@ -258,6 +267,7 @@
                                         <ProgressBar Grid.Column="1" Minimum="0"
                                                      Maximum="{Binding $parent[UserControl].DataContext.MaximumEcheancesMois}"
                                                      Value="{Binding Nombre}" Height="8"
+                                                     MinWidth="0"
                                                      VerticalAlignment="Center"
                                                      Foreground="{DynamicResource InfoBrush}" />
                                         <TextBlock Grid.Column="2" FontWeight="SemiBold"

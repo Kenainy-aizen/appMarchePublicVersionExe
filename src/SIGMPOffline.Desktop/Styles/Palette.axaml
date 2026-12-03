@@ -26,6 +26,8 @@
     <x:Double x:Key="TailleTitreSection">16</x:Double>
     <x:Double x:Key="TailleTitreDialogue">18</x:Double>
     <x:Double x:Key="TailleKpi">28</x:Double>
+    <x:Double x:Key="TailleKpiCompacte">22</x:Double>
+    <x:Double x:Key="TailleTuileKpi">44</x:Double>
     <x:Double x:Key="TailleTexteBase">14</x:Double>
     <x:Double x:Key="TailleTexteSecondaire">13</x:Double>
     <x:Double x:Key="TailleLegende">11.5</x:Double>
@@ -66,7 +68,8 @@
             <SolidColorBrush x:Key="SidebarActiveBrush" Color="#15803D" />
             <SolidColorBrush x:Key="SidebarTextBrush" Color="#C3D2E2" />
             <SolidColorBrush x:Key="SidebarTextActiveBrush" Color="#FFFFFF" />
-            <SolidColorBrush x:Key="SidebarMutedBrush" Color="#8296AB" />
+            <!-- 5,89:1 sur SidebarBrush : le texte de 11,5 px reste conforme AA. -->
+            <SolidColorBrush x:Key="SidebarMutedBrush" Color="#9AAEC0" />
             <SolidColorBrush x:Key="SidebarDividerBrush" Color="#1B4332" />
 
             <!-- Texte — 15,65:1 et 5,47:1 sur blanc -->
@@ -214,5 +217,10 @@
     <CornerRadius x:Key="RadiusPanel">8</CornerRadius>
     <CornerRadius x:Key="RadiusCard">10</CornerRadius>
     <CornerRadius x:Key="RadiusPill">999</CornerRadius>
+
+    <!-- Ombres et anneaux de focus, partagés par les écrans d'authentification. -->
+    <BoxShadows x:Key="OmbreAuth">0 18 45 0 #1A1B2A3F</BoxShadows>
+    <BoxShadows x:Key="AnneauFocusAuth">0 0 0 3 #2E15803D</BoxShadows>
+    <BoxShadows x:Key="AnneauFocusAuthDanger">0 0 0 3 #2EC81E1E</BoxShadows>
 
 </ResourceDictionary>

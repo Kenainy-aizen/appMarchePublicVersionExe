@@ -64,10 +64,12 @@
 
                             <StackPanel Spacing="7">
                                 <TextBlock Classes="field-label" Text="Nom d'utilisateur" />
-                                <TextBox Classes="auth-input"
-                                         Text="{Binding NomUtilisateur}"
-                                         PlaceholderText="Saisissez votre nom d'utilisateur"
-                                         AutomationProperties.Name="Nom d'utilisateur" />
+                                <Border Classes="auth-field" Padding="13,0">
+                                    <TextBox Classes="auth-input"
+                                             Text="{Binding NomUtilisateur}"
+                                             PlaceholderText="Saisissez votre nom d'utilisateur"
+                                             AutomationProperties.Name="Nom d'utilisateur" />
+                                </Border>
                             </StackPanel>
 
                             <StackPanel Spacing="7">

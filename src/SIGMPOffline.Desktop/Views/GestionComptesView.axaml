@@ -5,31 +5,31 @@
              x:Class="SIGMPOffline.Desktop.Views.GestionComptesView"
              x:DataType="vm:GestionComptesViewModel">
     <Grid RowDefinitions="Auto,Auto,*" RowSpacing="14">
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+        <StackPanel Spacing="10">
             <StackPanel Spacing="4">
                 <TextBlock Classes="page-title" Text="Comptes &amp; permissions" />
-                <TextBlock Classes="auth-subtitle"
+                <TextBlock Classes="auth-subtitle" TextWrapping="Wrap"
                            Text="Créez les comptes et définissez, province par province, s'ils peuvent consulter ou modifier les données." />
             </StackPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <WrapPanel>
                 <Button Content="Comptes" Command="{Binding AfficherComptesCommand}"
-                        Classes.accent="{Binding !EstHistoriqueAffiche}" />
+                        Classes.accent="{Binding !EstHistoriqueAffiche}" Margin="0,0,8,0" />
                 <Button Content="Historique" Command="{Binding AfficherHistoriqueCommand}"
-                        Classes.accent="{Binding EstHistoriqueAffiche}" />
-                <Button Content="Actualiser" Command="{Binding ChargerCommand}" />
+                        Classes.accent="{Binding EstHistoriqueAffiche}" Margin="0,0,8,0" />
+                <Button Content="Actualiser" Command="{Binding ChargerCommand}" Margin="0,0,8,0" />
                 <Button Content="Nouveau compte" Classes="accent"
                         Command="{Binding CreerCompteCommand}"
                         IsVisible="{Binding !EstHistoriqueAffiche}"
                         IsEnabled="{Binding PeutModifier}" />
-            </StackPanel>
-        </Grid>
+            </WrapPanel>
+        </StackPanel>
 
         <Border Grid.Row="1" Classes="error"
                 IsVisible="{Binding Erreur, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
             <TextBlock Text="{Binding Erreur}" TextWrapping="Wrap" />
         </Border>
 
-        <Grid Grid.Row="2" ColumnDefinitions="300,*" ColumnSpacing="14"
+        <Grid Grid.Row="2" ColumnDefinitions="260,*" ColumnSpacing="14"
               IsVisible="{Binding !EstHistoriqueAffiche}">
             <Border Classes="card" Padding="0">
                 <DockPanel>
@@ -56,24 +56,25 @@
                     IsVisible="{Binding CompteSelectionne, Converter={x:Static ObjectConverters.IsNotNull}}">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Top" Spacing="10">
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <StackPanel Spacing="8">
                             <StackPanel Spacing="3">
                                 <TextBlock Classes="section-title" Text="DÉTAILS DU COMPTE" />
-                                <TextBlock Classes="dialog-title" Text="{Binding CompteSelectionne.NomUtilisateur}" />
+                                <TextBlock Classes="dialog-title" Text="{Binding CompteSelectionne.NomUtilisateur}" TextWrapping="Wrap" />
                             </StackPanel>
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                            <WrapPanel>
                                 <Button Content="Modifier" Command="{Binding ModifierCompteCommand}"
-                                        IsEnabled="{Binding CompteSelectionneEstModifiable}" />
+                                        IsEnabled="{Binding CompteSelectionneEstModifiable}" Margin="0,0,8,0" />
                                 <Button Content="Supprimer" Classes="danger"
                                         Command="{Binding SupprimerCompteCommand}"
                                         IsEnabled="{Binding CompteSelectionneEstModifiable}" />
-                            </StackPanel>
-                        </Grid>
+                            </WrapPanel>
+                        </StackPanel>
                         <Border Classes="divider" />
                         <TextBlock Classes="field-label" Text="Provinces accessibles" />
                     </StackPanel>
 
                     <Border Classes="empty-state" Margin="0,12,0,0"
+                            VerticalAlignment="Top"
                             IsVisible="{Binding CompteSelectionneEstAdministrateur}">
                         <TextBlock Text="Ce compte administrateur accède à toutes les provinces."
                                    TextWrapping="Wrap" />
@@ -102,8 +103,11 @@
             <DockPanel>
                 <TextBlock DockPanel.Dock="Top" Classes="section-title"
                            Margin="14,12" Text="HISTORIQUE RÉCENT — AUTEUR, PROVINCE ET OBJET" />
-                <Border DockPanel.Dock="Top" Classes="list-header">
-                    <Grid ColumnDefinitions="150,*,150,160,150,*" ColumnSpacing="10">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Auto">
+                    <DockPanel Width="{Binding $parent[ScrollViewer].Viewport.Width, Converter={StaticResource LargeurTableau}, ConverterParameter=840}">
+                <Border DockPanel.Dock="Top" Classes="list-header" Margin="8,0,8,4" Padding="11,8">
+                    <Grid ColumnDefinitions="150,*,110,130,110,*" ColumnSpacing="10">
                         <TextBlock Text="Date et heure" />
                         <TextBlock Grid.Column="1" Text="Utilisateur" />
                         <TextBlock Grid.Column="2" Text="Province" />
@@ -112,17 +116,16 @@
                         <TextBlock Grid.Column="5" Text="Référence / détails" />
                     </Grid>
                 </Border>
-                <Border Classes="empty-state" Margin="12"
+                <Border DockPanel.Dock="Top" Classes="empty-state" Margin="12"
                         IsVisible="{Binding !Historique.Count}">
                     <TextBlock Text="Aucun événement enregistré pour le moment."
                                HorizontalAlignment="Center" />
                 </Border>
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <ItemsControl ItemsSource="{Binding Historique}">
+                <ItemsControl ItemsSource="{Binding Historique}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="ent:HistoriqueEvenement">
                                 <Border Classes="card" Margin="8,4" Padding="10">
-                                    <Grid ColumnDefinitions="150,*,150,160,150,*" ColumnSpacing="10">
+                                    <Grid ColumnDefinitions="150,*,110,130,110,*" ColumnSpacing="10">
                                         <TextBlock Text="{Binding DateEvenement, StringFormat='{}{0:dd/MM/yyyy HH:mm:ss}'}"
                                                    VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="1" Text="{Binding NomUtilisateur}"
@@ -146,6 +149,7 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+                    </DockPanel>
                 </ScrollViewer>
             </DockPanel>
         </Border>

@@ -13,43 +13,6 @@
           1. LISTE des marchés       -> visible quand EstEnVueDetail = false ;
           2. DÉTAIL d'un marché      -> visible après « Ouvrir » (EstEnVueDetail = true).
     -->
-    <UserControl.Styles>
-        <Style Selector="Border.stat">
-            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="{DynamicResource RadiusCard}" />
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="ClipToBounds" Value="True" />
-        </Style>
-        <Style Selector="Border.stat-bar">
-            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
-        </Style>
-        <Style Selector="TextBlock.stat-value">
-            <Setter Property="FontSize" Value="22" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-        </Style>
-        <Style Selector="TextBlock.marche-number">
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
-        </Style>
-        <Style Selector="Border.total-band">
-            <Setter Property="Background" Value="{DynamicResource AccentSubtleBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
-            <Setter Property="Padding" Value="10,10" />
-            <Setter Property="Margin" Value="0,8,0,0" />
-        </Style>
-        <Style Selector="Border.empty-state">
-            <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
-            <Setter Property="CornerRadius" Value="{DynamicResource RadiusPanel}" />
-            <Setter Property="Padding" Value="24" />
-            <Setter Property="Margin" Value="0,4,0,0" />
-        </Style>
-    </UserControl.Styles>
-
     <Grid RowDefinitions="Auto,*" RowSpacing="12">
 
         <!-- ============ Messages (communs aux deux écrans) ============ -->
@@ -102,7 +65,8 @@
                                 <Border Classes="stat-bar" />
                                 <StackPanel Grid.Column="1" Spacing="2" Margin="16,14">
                                     <TextBlock Classes="kpi-label" Text="Montant HT total" />
-                                    <TextBlock Classes="stat-value" Text="{Binding MontantHtTotalAffiche}" />
+                                    <TextBlock Classes="stat-value" Text="{Binding MontantHtTotalAffiche}"
+                                               TextWrapping="Wrap" />
                                     <TextBlock Classes="legende" Text="tous marchés confondus" />
                                 </StackPanel>
                             </Grid>
@@ -149,21 +113,24 @@
                                 </StackPanel>
                             </Border>
 
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                          VerticalScrollBarVisibility="Disabled">
+                                <DockPanel Width="{Binding $parent[ScrollViewer].Viewport.Width, Converter={StaticResource LargeurTableau}, ConverterParameter=840}">
                             <Border DockPanel.Dock="Top" Classes="list-header">
-                                <Grid ColumnDefinitions="110,*,140,90,110,128" ColumnSpacing="8">
+                                <Grid ColumnDefinitions="110,*,140,90,130,110" ColumnSpacing="8">
                                     <TextBlock Grid.Column="0" Text="Réf. marché" />
                                     <TextBlock Grid.Column="1" Text="Objet, dossier et titulaire" />
                                     <TextBlock Grid.Column="2" Text="Montant HT" HorizontalAlignment="Right" />
                                     <TextBlock Grid.Column="3" Text="Délai" HorizontalAlignment="Right" />
                                     <TextBlock Grid.Column="4" Text="Statut" />
-                                    <TextBlock Grid.Column="5" Text="Actions" HorizontalAlignment="Center" />
+                                    <TextBlock Grid.Column="5" Text="Actions" HorizontalAlignment="Right" />
                                 </Grid>
                             </Border>
 
                             <ListBox ItemsSource="{Binding MarchesFiltres}" SelectedItem="{Binding MarcheListeSelectionne}">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate x:DataType="ent:Marche">
-                                        <Grid ColumnDefinitions="110,*,140,90,110,128" ColumnSpacing="8"
+                                        <Grid ColumnDefinitions="110,*,140,90,130,110" ColumnSpacing="8"
                                               MinHeight="64" VerticalAlignment="Center">
                                             <TextBlock Grid.Column="0" Classes="marche-number"
                                                        Text="{Binding RefMarche}"
@@ -192,7 +159,7 @@
                                                        Text="{Binding StatutExecution, Converter={StaticResource EnumLibelle}}"
                                                        VerticalAlignment="Center" />
                                             <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="4"
-                                                        HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                        HorizontalAlignment="Right" VerticalAlignment="Center">
                                                 <Button Classes="icon row-action modify"
                                                         ToolTip.Tip="Ouvrir ce marché (bordereau)"
                                                         Command="{Binding $parent[UserControl].DataContext.OuvrirMarcheCommand}"
@@ -218,6 +185,8 @@
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
                             </ListBox>
+                                </DockPanel>
+                            </ScrollViewer>
                         </DockPanel>
                     </Border>
                 </StackPanel>
@@ -230,33 +199,33 @@
         <Grid Grid.Row="1" RowDefinitions="Auto,*" RowSpacing="14"
               IsVisible="{Binding EstEnVueDetail}">
 
-            <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+            <StackPanel Grid.Row="0" Spacing="8">
                 <StackPanel Spacing="6">
                     <Button Content="← Retour aux marchés" Classes="ghost" HorizontalAlignment="Left"
                             Command="{Binding RetourListeCommand}" />
-                    <TextBlock Classes="page-title" Text="{Binding TitreDetailMarche}" />
+                    <TextBlock Classes="page-title" Text="{Binding TitreDetailMarche}" TextWrapping="Wrap" />
                     <TextBlock Classes="page-subtitle" Text="{Binding MarcheSelectionne.ObjetMarche}"
                                TextWrapping="Wrap" />
                 </StackPanel>
-                <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top"
-                           MaxWidth="680" HorizontalAlignment="Right">
+                <WrapPanel Orientation="Horizontal" HorizontalAlignment="Left">
                     <Button Content="Ouvrir le suivi"
                             Command="{Binding OuvrirSuiviCommand}" Classes="accent"
-                            IsEnabled="{Binding AUnMarche}" Margin="0,0,8,8"
+                            IsEnabled="{Binding AUnMarche}" Margin="0,0,8,0"
                             ToolTip.Tip="Afficher le suivi d'exécution de ce marché" />
                     <Button Content="Modifier le marché"
                             Command="{Binding ModifierMarcheCommand}" Classes="ghost"
-                            IsEnabled="{Binding PeutAgir}" Margin="0,0,8,8" />
+                            IsEnabled="{Binding PeutAgir}" Margin="0,0,8,0" />
                     <Button Content="Supprimer ce marché"
                             Command="{Binding SupprimerMarcheCommand}" Classes="danger"
-                            IsEnabled="{Binding PeutAgir}" Margin="0,0,8,8" />
+                            IsEnabled="{Binding PeutAgir}" Margin="0,0,8,0" />
                     <Button Content="Recalculer les montants"
                             Command="{Binding RecalculerMontantsCommand}" Classes="ghost"
-                            IsEnabled="{Binding PeutAgir}" Margin="0,0,0,8" />
+                            IsEnabled="{Binding PeutAgir}" />
                 </WrapPanel>
-            </Grid>
+            </StackPanel>
 
-            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled"
+                          ScrollViewer.BringIntoViewOnFocusChange="False">
                 <StackPanel Spacing="14" Margin="0,0,12,0">
 
                     <Border Classes="panel">
@@ -298,7 +267,8 @@
                                 <Border Classes="stat-bar" />
                                 <StackPanel Grid.Column="1" Spacing="2" Margin="16,14">
                                     <TextBlock Classes="kpi-label" Text="Montant HT" />
-                                    <TextBlock Classes="stat-value" Text="{Binding MontantHtAffiche}" />
+                                    <TextBlock Classes="stat-value" Text="{Binding MontantHtAffiche}"
+                                               TextWrapping="Wrap" />
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -306,53 +276,53 @@
 
                     <Border Classes="card">
                         <DockPanel>
-                            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto,Auto"
-                                  ColumnSpacing="8" Margin="0,0,0,10">
-                                <TextBlock Classes="section-title" Text="Bordereau du marché"
-                                           VerticalAlignment="Center" />
-                                <Button Grid.Column="1" Content="Recalculer les montants"
-                                        Command="{Binding RecalculerMontantsCommand}"
-                                        Classes="ghost">
-                                    <Button.IsEnabled>
-                                        <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                            <Binding Path="PeutAgir" />
-                                            <Binding Path="AUnMarche" />
-                                        </MultiBinding>
-                                    </Button.IsEnabled>
-                                </Button>
-                                <Button Grid.Column="2" Content="Exporter Excel"
-                                        Command="{Binding ExporterBordereauExcelCommand}"
-                                        Classes="ghost"
-                                        ToolTip.Tip="Enregistrer le bordereau courant au format XLSX">
-                                    <Button.IsEnabled>
-                                        <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                            <Binding Path="!EstOccupe" />
-                                            <Binding Path="AUnMarche" />
-                                        </MultiBinding>
-                                    </Button.IsEnabled>
-                                </Button>
-                                <Button Grid.Column="3" Content="Importer Excel"
-                                        Command="{Binding ChargerBordereauExcelCommand}"
-                                        Classes="ghost"
-                                        ToolTip.Tip="XLSX : premier onglet avec les colonnes Libellé, Prix unitaire, Quantité et Unité">
-                                    <Button.IsEnabled>
-                                        <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                            <Binding Path="PeutAgir" />
-                                            <Binding Path="AUnMarche" />
-                                        </MultiBinding>
-                                    </Button.IsEnabled>
-                                </Button>
-                                <Button Grid.Column="4" Content="Ajouter un élément"
-                                        Command="{Binding AjouterElementCommand}"
-                                        Classes="accent">
-                                    <Button.IsEnabled>
-                                        <MultiBinding Converter="{x:Static BoolConverters.And}">
-                                            <Binding Path="PeutAgir" />
-                                            <Binding Path="AUnMarche" />
-                                        </MultiBinding>
-                                    </Button.IsEnabled>
-                                </Button>
-                            </Grid>
+                            <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,10">
+                                <TextBlock Classes="section-title" Text="Bordereau du marché" />
+                                <WrapPanel>
+                                    <Button Content="Recalculer les montants"
+                                            Command="{Binding RecalculerMontantsCommand}"
+                                            Classes="ghost" Margin="0,0,8,8">
+                                        <Button.IsEnabled>
+                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                <Binding Path="PeutAgir" />
+                                                <Binding Path="AUnMarche" />
+                                            </MultiBinding>
+                                        </Button.IsEnabled>
+                                    </Button>
+                                    <Button Content="Exporter Excel"
+                                            Command="{Binding ExporterBordereauExcelCommand}"
+                                            Classes="ghost" Margin="0,0,8,8"
+                                            ToolTip.Tip="Enregistrer le bordereau courant au format XLSX">
+                                        <Button.IsEnabled>
+                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                <Binding Path="!EstOccupe" />
+                                                <Binding Path="AUnMarche" />
+                                            </MultiBinding>
+                                        </Button.IsEnabled>
+                                    </Button>
+                                    <Button Content="Importer Excel"
+                                            Command="{Binding ChargerBordereauExcelCommand}"
+                                            Classes="ghost" Margin="0,0,8,8"
+                                            ToolTip.Tip="XLSX : premier onglet avec les colonnes Libellé, Prix unitaire, Quantité et Unité">
+                                        <Button.IsEnabled>
+                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                <Binding Path="PeutAgir" />
+                                                <Binding Path="AUnMarche" />
+                                            </MultiBinding>
+                                        </Button.IsEnabled>
+                                    </Button>
+                                    <Button Content="Ajouter un élément"
+                                            Command="{Binding AjouterElementCommand}"
+                                            Classes="accent" Margin="0,0,0,8">
+                                        <Button.IsEnabled>
+                                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                <Binding Path="PeutAgir" />
+                                                <Binding Path="AUnMarche" />
+                                            </MultiBinding>
+                                        </Button.IsEnabled>
+                                    </Button>
+                                </WrapPanel>
+                            </StackPanel>
 
                             <Border DockPanel.Dock="Top" Classes="panel" Margin="0,0,0,10"
                                     IsVisible="{Binding ImportVisible}">
@@ -424,8 +394,9 @@
                                 </StackPanel>
                             </Border>
 
+                            <!-- Total du bordereau, toujours visible même quand le tableau défile. -->
                             <Border DockPanel.Dock="Bottom" Classes="total-band">
-                                <Grid ColumnDefinitions="*,150,88" ColumnSpacing="8">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
                                     <TextBlock Grid.Column="0" Text="Total du bordereau (HT)" FontWeight="SemiBold"
                                                VerticalAlignment="Center" />
                                     <TextBlock Grid.Column="1" Text="{Binding TotalBordereauAffiche}"
@@ -435,6 +406,9 @@
                                 </Grid>
                             </Border>
 
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                          VerticalScrollBarVisibility="Disabled">
+                                <DockPanel Width="{Binding $parent[ScrollViewer].Viewport.Width, Converter={StaticResource LargeurTableau}, ConverterParameter=840}">
                             <Border DockPanel.Dock="Top" Classes="list-header">
                                 <Grid ColumnDefinitions="52,*,120,80,70,140,88" ColumnSpacing="8">
                                     <TextBlock Grid.Column="0" Text="N°" HorizontalAlignment="Center" />
@@ -443,7 +417,7 @@
                                     <TextBlock Grid.Column="3" Text="Qté" HorizontalAlignment="Right" />
                                     <TextBlock Grid.Column="4" Text="Unité" HorizontalAlignment="Center" />
                                     <TextBlock Grid.Column="5" Text="Montant" HorizontalAlignment="Right" />
-                                    <TextBlock Grid.Column="6" Text="Actions" HorizontalAlignment="Center" />
+                                    <TextBlock Grid.Column="6" Text="Actions" HorizontalAlignment="Right" />
                                 </Grid>
                             </Border>
 
@@ -470,7 +444,7 @@
                                                        FontWeight="SemiBold" HorizontalAlignment="Right"
                                                        VerticalAlignment="Center" />
                                             <StackPanel Grid.Column="6" Orientation="Horizontal"
-                                                        HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
+                                                        HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="4">
                                                 <Button Classes="icon row-action modify"
                                                         ToolTip.Tip="Modifier l'élément"
                                                         IsEnabled="{Binding $parent[UserControl].DataContext.PeutAgir}"
@@ -492,6 +466,8 @@
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
                             </ListBox>
+                                </DockPanel>
+                            </ScrollViewer>
                         </DockPanel>
                     </Border>
                 </StackPanel>

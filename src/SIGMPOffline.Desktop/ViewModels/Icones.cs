@@ -94,6 +94,14 @@ public static class Icones
         "M9 3 H15 L16 5 H20 V7 H4 V5 H8 Z M6 9 H18 L17 21 H7 Z " +
         "M9 11 V18 H11 V11 Z M13 11 V18 H15 V11 Z");
 
+    /// <summary>Replier la barre latérale : chevron vers la gauche.</summary>
+    public static readonly Geometry ChevronGauche = Geometry.Parse(
+        "M14.5 5 L7.5 12 L14.5 19 L16.3 17.2 L11.1 12 L16.3 6.8 Z");
+
+    /// <summary>Déployer la barre latérale : chevron vers la droite.</summary>
+    public static readonly Geometry ChevronDroit = Geometry.Parse(
+        "M9.5 5 L16.5 12 L9.5 19 L7.7 17.2 L12.9 12 L7.7 6.8 Z");
+
     /// <summary>Chargement : arc de cercle animé.</summary>
     public static readonly Geometry Actualiser = Geometry.Parse(
         "M12 2.4 A9.6 9.6 0 0 1 21.6 12 L18.4 12 A6.4 6.4 0 0 0 12 5.6 Z");

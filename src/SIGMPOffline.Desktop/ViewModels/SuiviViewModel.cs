@@ -572,8 +572,6 @@ public partial class SuiviViewModel : PageViewModelBase
             {
                 Avenants.Add(avenant);
             }
-
-            AvenantSelectionne = Avenants.FirstOrDefault();
         }
         catch (Exception ex)
         {

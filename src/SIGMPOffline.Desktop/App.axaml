@@ -14,6 +14,8 @@
 
             <conv:EnumLibelleConverter x:Key="EnumLibelle" />
             <conv:PpmMontantTotalConverter x:Key="PpmMontantTotal" />
+            <conv:EnumDansConverter x:Key="EnumDans" />
+            <conv:LargeurTableauConverter x:Key="LargeurTableau" />
         </ResourceDictionary>
     </Application.Resources>
 

@@ -13,43 +13,6 @@
           1. LISTE des dossiers       -> visible quand EstEnVueDetail = false ;
           2. DÉTAIL d'un dossier      -> visible après « Ouvrir » (EstEnVueDetail = true).
     -->
-    <UserControl.Styles>
-        <Style Selector="Border.stat">
-            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="{DynamicResource RadiusCard}" />
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="ClipToBounds" Value="True" />
-        </Style>
-        <Style Selector="Border.stat-bar">
-            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
-        </Style>
-        <Style Selector="TextBlock.stat-value">
-            <Setter Property="FontSize" Value="22" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-        </Style>
-        <Style Selector="TextBlock.dossier-number">
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
-        </Style>
-        <Style Selector="Border.total-band">
-            <Setter Property="Background" Value="{DynamicResource AccentSubtleBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
-            <Setter Property="Padding" Value="10,10" />
-            <Setter Property="Margin" Value="0,8,0,0" />
-        </Style>
-        <Style Selector="Border.empty-state">
-            <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
-            <Setter Property="CornerRadius" Value="{DynamicResource RadiusPanel}" />
-            <Setter Property="Padding" Value="24" />
-            <Setter Property="Margin" Value="0,4,0,0" />
-        </Style>
-    </UserControl.Styles>
-
     <Grid RowDefinitions="Auto,*" RowSpacing="12">
 
         <!-- ============ Messages (communs aux deux écrans) ============ -->
@@ -149,6 +112,9 @@
                                 </StackPanel>
                             </Border>
 
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                          VerticalScrollBarVisibility="Disabled">
+                                <DockPanel Width="{Binding $parent[ScrollViewer].Viewport.Width, Converter={StaticResource LargeurTableau}, ConverterParameter=840}">
                             <Border DockPanel.Dock="Top" Classes="list-header">
                                 <Grid ColumnDefinitions="120,*,110,80,90,130,128" ColumnSpacing="8">
                                     <TextBlock Grid.Column="0" Text="Réf. dossier" />
@@ -157,7 +123,7 @@
                                     <TextBlock Grid.Column="3" Text="Candidats" HorizontalAlignment="Right" />
                                     <TextBlock Grid.Column="4" Text="Acheteurs" HorizontalAlignment="Right" />
                                     <TextBlock Grid.Column="5" Text="Marché" HorizontalAlignment="Center" />
-                                    <TextBlock Grid.Column="6" Text="Actions" HorizontalAlignment="Center" />
+                                    <TextBlock Grid.Column="6" Text="Actions" HorizontalAlignment="Right" />
                                 </Grid>
                             </Border>
 
@@ -205,7 +171,7 @@
                                                 </Border>
                                             </Button>
                                             <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="4"
-                                                        HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                        HorizontalAlignment="Right" VerticalAlignment="Center">
                                                 <Button Classes="icon row-action modify"
                                                         ToolTip.Tip="Ouvrir ce dossier (candidats et acheteurs)"
                                                         Command="{Binding $parent[UserControl].DataContext.OuvrirDossierCommand}"
@@ -231,6 +197,8 @@
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
                             </ListBox>
+                                </DockPanel>
+                            </ScrollViewer>
                         </DockPanel>
                     </Border>
                 </StackPanel>
@@ -243,58 +211,51 @@
         <Grid Grid.Row="1" RowDefinitions="Auto,*" RowSpacing="14"
               IsVisible="{Binding EstEnVueDetail}">
 
-            <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+            <StackPanel Grid.Row="0" Spacing="8">
                 <StackPanel Spacing="6">
                     <Button Content="← Retour aux dossiers" Classes="ghost" HorizontalAlignment="Left"
                             Command="{Binding RetourListeCommand}" />
-                    <TextBlock Classes="page-title" Text="{Binding TitreDetailDossier}" />
+                    <TextBlock Classes="page-title" Text="{Binding TitreDetailDossier}" TextWrapping="Wrap" />
                     <TextBlock Classes="page-subtitle" Text="{Binding DossierSelectionne.ObjetDossier}"
                                TextWrapping="Wrap" />
                 </StackPanel>
-                <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top"
-                           MaxWidth="680" HorizontalAlignment="Right">
+                <WrapPanel Orientation="Horizontal" HorizontalAlignment="Left">
                     <Button Content="Ouvrir le marché"
                             Command="{Binding OuvrirMarcheCommand}"
                             CommandParameter="{Binding DossierSelectionne}" Classes="ghost"
-                            IsVisible="{Binding AUnMarcheLie}" Margin="0,0,8,8" />
+                            IsVisible="{Binding AUnMarcheLie}" Margin="0,0,8,0" />
                     <Button Content="Créer le marché"
                             Command="{Binding CreerMarcheCommand}"
                             CommandParameter="{Binding DossierSelectionne}" Classes="accent"
                             IsVisible="{Binding PeutCreerMarche}"
-                            IsEnabled="{Binding PeutAgir}" Margin="0,0,8,8" />
+                            IsEnabled="{Binding PeutAgir}" Margin="0,0,8,0" />
                     <Button Content="Modifier le dossier"
                             Command="{Binding ModifierDossierCommand}" Classes="ghost"
-                            IsEnabled="{Binding PeutAgir}" Margin="0,0,8,8" />
+                            IsEnabled="{Binding PeutAgir}" Margin="0,0,8,0" />
                     <Button Content="Supprimer ce dossier"
                             Command="{Binding SupprimerDossierCommand}" Classes="danger"
-                            IsEnabled="{Binding PeutAgir}" Margin="0,0,0,8" />
+                            IsEnabled="{Binding PeutAgir}" />
                 </WrapPanel>
-            </Grid>
+            </StackPanel>
 
-            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled"
+                          ScrollViewer.BringIntoViewOnFocusChange="False">
                 <StackPanel Spacing="14" Margin="0,0,12,0">
 
                     <Border Classes="panel">
-                        <Grid ColumnDefinitions="2*,2*,*,*,Auto" ColumnSpacing="16">
-                            <StackPanel Grid.Column="0" Spacing="2">
+                        <Grid ColumnDefinitions="2*,*,*" RowDefinitions="Auto,Auto"
+                              RowSpacing="10" ColumnSpacing="16">
+                            <StackPanel Grid.Row="0" Grid.Column="0" Spacing="2">
                                 <TextBlock Classes="field-label" Text="Ligne de PPM" />
                                 <TextBlock Text="{Binding LignePpmAffichee}"
                                            TextWrapping="Wrap" FontWeight="SemiBold" />
                             </StackPanel>
-                            <StackPanel Grid.Column="1" Spacing="2">
+                            <StackPanel Grid.Row="0" Grid.Column="1" Spacing="2">
                                 <TextBlock Classes="field-label" Text="Créé le" />
                                 <TextBlock Text="{Binding DossierSelectionne.DateCreation, StringFormat='{}{0:dd/MM/yyyy}'}"
                                            FontWeight="SemiBold" />
                             </StackPanel>
-                            <StackPanel Grid.Column="2" Spacing="2">
-                                <TextBlock Classes="field-label" Text="Coût du cahier des charges" />
-                                <TextBlock Text="{Binding CoutCahierAffiche}" FontWeight="SemiBold" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="3" Spacing="2">
-                                <TextBlock Classes="field-label" Text="Caution de soumission" />
-                                <TextBlock Text="{Binding CautionAffichee}" FontWeight="SemiBold" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="4" Spacing="2">
+                            <StackPanel Grid.Row="0" Grid.Column="2" Spacing="2">
                                 <TextBlock Classes="field-label" Text="Marché lié" />
                                 <Button Classes="badge-link" HorizontalAlignment="Left"
                                         IsVisible="{Binding AUnMarcheLie}"
@@ -309,6 +270,14 @@
                                         IsVisible="{Binding !AUnMarcheLie}">
                                     <TextBlock Text="Aucun" />
                                 </Border>
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="0" Spacing="2">
+                                <TextBlock Classes="field-label" Text="Coût du cahier des charges" />
+                                <TextBlock Text="{Binding CoutCahierAffiche}" FontWeight="SemiBold" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2">
+                                <TextBlock Classes="field-label" Text="Caution de soumission" />
+                                <TextBlock Text="{Binding CautionAffichee}" FontWeight="SemiBold" />
                             </StackPanel>
                         </Grid>
                     </Border>
@@ -337,7 +306,8 @@
                                 <Border Classes="stat-bar" />
                                 <StackPanel Grid.Column="1" Spacing="2" Margin="16,14">
                                     <TextBlock Classes="kpi-label" Text="Montant total des offres" />
-                                    <TextBlock Classes="stat-value" Text="{Binding MontantTotalOffresAffiche}" />
+                                    <TextBlock Classes="stat-value" Text="{Binding MontantTotalOffresAffiche}"
+                                               TextWrapping="Wrap" />
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -422,7 +392,7 @@
                                                 <TextBlock Grid.Column="1" Text="Entreprise" />
                                                 <TextBlock Grid.Column="2" Text="Montant de l'offre" HorizontalAlignment="Right" />
                                                 <TextBlock Grid.Column="3" Text="Statut" HorizontalAlignment="Right" />
-                                                <TextBlock Grid.Column="4" Text="Actions" HorizontalAlignment="Center" />
+                                                <TextBlock Grid.Column="4" Text="Actions" HorizontalAlignment="Right" />
                                             </Grid>
                                         </Border>
 
@@ -445,7 +415,7 @@
                                                             <TextBlock Text="Retenu" />
                                                         </Border>
                                                         <StackPanel Grid.Column="4" Orientation="Horizontal"
-                                                                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                    HorizontalAlignment="Right" VerticalAlignment="Center"
                                                                     Spacing="4">
                                                             <Button Classes="icon row-action modify"
                                                                     ToolTip.Tip="Modifier le candidat"
@@ -499,7 +469,7 @@
                                                 <TextBlock Grid.Column="1" Text="Raison sociale" />
                                                 <TextBlock Grid.Column="2" Text="N° stat." />
                                                 <TextBlock Grid.Column="3" Text="Date d'achat" HorizontalAlignment="Right" />
-                                                <TextBlock Grid.Column="4" Text="Actions" HorizontalAlignment="Center" />
+                                                <TextBlock Grid.Column="4" Text="Actions" HorizontalAlignment="Right" />
                                             </Grid>
                                         </Border>
 
@@ -518,7 +488,7 @@
                                                                    Text="{Binding DateAchat, StringFormat='{}{0:dd/MM/yyyy}'}"
                                                                    HorizontalAlignment="Right" VerticalAlignment="Center" />
                                                         <StackPanel Grid.Column="4" Orientation="Horizontal"
-                                                                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                    HorizontalAlignment="Right" VerticalAlignment="Center"
                                                                     Spacing="4">
                                                             <Button Classes="icon row-action modify"
                                                                     ToolTip.Tip="Modifier l'acheteur"

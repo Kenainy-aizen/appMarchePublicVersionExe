@@ -606,8 +606,6 @@ public partial class PpmViewModel : PageViewModelBase
             {
                 Details.Add(detail);
             }
-
-            DetailSelectionne = Details.FirstOrDefault();
         }
         catch (Exception ex)
         {

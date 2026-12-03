@@ -22,7 +22,7 @@
         <Setter Property="CornerRadius" Value="16" />
         <Setter Property="ClipToBounds" Value="True" />
         <!-- Ombre douce : volontairement neutre pour rester lisible dans les deux thèmes. -->
-        <Setter Property="BoxShadow" Value="0 18 45 0 #1A1B2A3F" />
+        <Setter Property="BoxShadow" Value="{DynamicResource OmbreAuth}" />
     </Style>
 
     <Style Selector="Border.auth-stripe">
@@ -133,7 +133,7 @@
     </Style>
     <Style Selector="Border.auth-field:focus-within">
         <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
-        <Setter Property="BoxShadow" Value="0 0 0 3 #2E2563EB" />
+        <Setter Property="BoxShadow" Value="{DynamicResource AnneauFocusAuth}" />
     </Style>
     <Style Selector="Border.auth-field.invalide">
         <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
@@ -141,7 +141,7 @@
     </Style>
     <Style Selector="Border.auth-field.invalide:focus-within">
         <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
-        <Setter Property="BoxShadow" Value="0 0 0 3 #2EDC2626" />
+        <Setter Property="BoxShadow" Value="{DynamicResource AnneauFocusAuthDanger}" />
     </Style>
 
     <Style Selector="TextBox.auth-input">

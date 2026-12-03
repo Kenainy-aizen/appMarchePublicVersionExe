@@ -34,6 +34,14 @@ public partial class ShellViewModel : ViewModelBase
     /// <summary>Indique si le thème sombre est actif (pilote l'icône de bascule).</summary>
     [ObservableProperty] private bool _estThemeSombre;
 
+    /// <summary>Indique si la barre latérale est repliée en rail d'icônes.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LargeurSidebar))]
+    private bool _estSidebarReduite;
+
+    /// <summary>Largeur de la barre latérale selon son état replié ou déployé.</summary>
+    public double LargeurSidebar => EstSidebarReduite ? 76d : 264d;
+
     /// <summary>Indique si le mode lecture seule est actif.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PeutGererComptes))]
@@ -232,6 +240,10 @@ public partial class ShellViewModel : ViewModelBase
             SelectedItem = cible;
         }
     }
+
+    /// <summary>Replie ou déploie la barre latérale pour libérer de la largeur.</summary>
+    [RelayCommand]
+    private void BasculerSidebar() => EstSidebarReduite = !EstSidebarReduite;
 
     /// <summary>Bascule entre le thème clair et le thème sombre.</summary>
     [RelayCommand]

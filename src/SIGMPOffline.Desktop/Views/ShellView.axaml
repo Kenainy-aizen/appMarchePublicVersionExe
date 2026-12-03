@@ -9,24 +9,28 @@
 
     <DockPanel>
         <!-- ============ Barre latérale ============ -->
-        <Border DockPanel.Dock="Left" Width="264" Background="{DynamicResource SidebarBrush}">
+        <Border DockPanel.Dock="Left" Width="{Binding LargeurSidebar}"
+                Background="{DynamicResource SidebarBrush}">
             <DockPanel>
 
                 <!-- En-tête / marque -->
                 <Border DockPanel.Dock="Top" Padding="20,22,20,18">
-                    <StackPanel Orientation="Horizontal" Spacing="12">
+                    <StackPanel Orientation="Horizontal" Spacing="12"
+                                HorizontalAlignment="Center">
                         <Image Source="/Assets/sigmp-logo.png" Width="38" Height="38"
                                Stretch="Uniform" VerticalAlignment="Center"
                                AutomationProperties.Name="Icône SIGMP Offline" />
-                        <StackPanel VerticalAlignment="Center">
+                        <StackPanel VerticalAlignment="Center"
+                                    IsVisible="{Binding !EstSidebarReduite}">
                             <TextBlock Text="SIGMP Offline" Classes="sidebar-brand" />
                             <TextBlock Text="Suivi des Marchés Publics" Classes="sidebar-brand-sub" />
                         </StackPanel>
                     </StackPanel>
                 </Border>
 
-                <!-- Mode lecture seule -->
+                <!-- Mode lecture seule (masqué quand la barre est repliée) -->
                 <Border DockPanel.Dock="Bottom" Padding="16,10"
+                        IsVisible="{Binding !EstSidebarReduite}"
                         BorderBrush="{DynamicResource SidebarDividerBrush}" BorderThickness="0,1,0,0">
                     <StackPanel Spacing="6">
                         <TextBlock Text="Mode lecture seule" Classes="sidebar-meta" />
@@ -41,13 +45,15 @@
                 <Border DockPanel.Dock="Bottom" Padding="16,12"
                         BorderBrush="{DynamicResource SidebarDividerBrush}" BorderThickness="0,1,0,0">
                     <Grid ColumnDefinitions="*,Auto">
-                        <StackPanel VerticalAlignment="Center">
+                        <StackPanel VerticalAlignment="Center"
+                                    IsVisible="{Binding !EstSidebarReduite}">
                             <TextBlock Text="Version 1.0" Classes="sidebar-meta" />
                             <TextBlock Text="100 % hors-ligne" Classes="sidebar-meta" />
                         </StackPanel>
                         <Button Grid.Column="1" Classes="icon sidebar"
                                 Command="{Binding BasculerThemeCommand}"
-                                ToolTip.Tip="Changer de thème">
+                                ToolTip.Tip="Changer de thème"
+                                AutomationProperties.Name="Changer de thème">
                             <Panel>
                                 <!-- Soleil (thème clair actif) -->
                                 <PathIcon Width="18" Height="18" IsVisible="{Binding !EstThemeSombre}"
@@ -69,11 +75,14 @@
                         IsVisible="{Binding EstAdministrateur}"
                         IsEnabled="{Binding EstAdministrateur}"
                         Command="{Binding OuvrirGestionComptesCommand}"
+                        ToolTip.Tip="Comptes et permissions"
                         AutomationProperties.Name="Comptes et permissions">
-                    <StackPanel Orientation="Horizontal" Spacing="12">
+                    <StackPanel Orientation="Horizontal" Spacing="12"
+                                HorizontalAlignment="Center">
                         <PathIcon Data="{x:Static vm:Icones.Utilisateur}"
                                   Width="18" Height="18" VerticalAlignment="Center" />
-                        <TextBlock Text="Comptes &amp; permissions" VerticalAlignment="Center" />
+                        <TextBlock Text="Comptes &amp; permissions" VerticalAlignment="Center"
+                                   IsVisible="{Binding !EstSidebarReduite}" />
                     </StackPanel>
                 </Button>
 
@@ -84,10 +93,12 @@
                          Margin="10,2,10,10">
                     <ListBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:NavigationItem">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
+                            <StackPanel Orientation="Horizontal" Spacing="12"
+                                        ToolTip.Tip="{Binding Titre}">
                                 <PathIcon Data="{Binding Icone}" Width="18" Height="18"
                                           VerticalAlignment="Center" />
-                                <TextBlock Text="{Binding Titre}" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding Titre}" VerticalAlignment="Center"
+                                           IsVisible="{Binding $parent[UserControl].DataContext.EstSidebarReduite, Converter={x:Static BoolConverters.Not}}" />
                             </StackPanel>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
@@ -100,12 +111,22 @@
                 Background="{DynamicResource SurfaceBrush}"
                 BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,1">
             <Grid Margin="24,0" ColumnDefinitions="*,Auto">
-                <!-- Province active -->
+                <!-- Repli de la navigation + province active -->
                 <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <Button Classes="icon" Command="{Binding BasculerSidebarCommand}"
+                            ToolTip.Tip="Replier ou déployer la navigation"
+                            AutomationProperties.Name="Replier ou déployer la navigation">
+                        <Panel>
+                            <PathIcon Data="{x:Static vm:Icones.ChevronGauche}" Width="18" Height="18"
+                                      IsVisible="{Binding !EstSidebarReduite}" />
+                            <PathIcon Data="{x:Static vm:Icones.ChevronDroit}" Width="18" Height="18"
+                                      IsVisible="{Binding EstSidebarReduite}" />
+                        </Panel>
+                    </Button>
                     <PathIcon Data="{x:Static vm:Icones.Province}" Width="18" Height="18"
                               Foreground="{DynamicResource AccentBrush}" />
                     <TextBlock Text="{Binding NomProvince}" Classes="sidebar-province"
-                               VerticalAlignment="Center" />
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
 
                 <!-- Propriétaire + actions -->
@@ -116,24 +137,29 @@
 
                     <Button Classes="icon" Command="{Binding ModifierNomPrmpCommand}"
                             IsEnabled="{Binding PeutGererComptes}"
-                            ToolTip.Tip="Modifier le nom de la PRMP">
+                            ToolTip.Tip="Modifier le nom de la PRMP"
+                            AutomationProperties.Name="Modifier le nom de la PRMP">
                         <PathIcon Data="{x:Static vm:Icones.Modifier}" Width="18" Height="18" />
                     </Button>
                     <Button Classes="icon" Command="{Binding NouvelleProvinceCommand}"
                             IsEnabled="{Binding PeutGererComptes}"
-                            ToolTip.Tip="Nouvelle province">
+                            ToolTip.Tip="Nouvelle province"
+                            AutomationProperties.Name="Nouvelle province">
                         <PathIcon Data="{x:Static vm:Icones.Ajouter}" Width="18" Height="18" />
                     </Button>
                     <Button Classes="icon" Command="{Binding ChangerMotDePasseCommand}"
-                            ToolTip.Tip="Changer le mot de passe">
+                            ToolTip.Tip="Changer le mot de passe"
+                            AutomationProperties.Name="Changer le mot de passe">
                         <PathIcon Data="{x:Static vm:Icones.Cadenas}" Width="18" Height="18" />
                     </Button>
                     <Button Classes="icon" Command="{Binding ChangerProvinceCommand}"
-                            ToolTip.Tip="Changer de province">
+                            ToolTip.Tip="Changer de province"
+                            AutomationProperties.Name="Changer de province">
                         <PathIcon Data="{x:Static vm:Icones.Echange}" Width="18" Height="18" />
                     </Button>
                     <Button Classes="icon" Command="{Binding SeDeconnecterCommand}"
-                            ToolTip.Tip="Se déconnecter">
+                            ToolTip.Tip="Se déconnecter"
+                            AutomationProperties.Name="Se déconnecter">
                         <PathIcon Data="{x:Static vm:Icones.Deconnexion}" Width="18" Height="18" />
                     </Button>
                 </StackPanel>
@@ -150,13 +176,14 @@
                         BorderThickness="1" CornerRadius="{DynamicResource RadiusPanel}"
                         Padding="14,10"
                         IsVisible="{Binding EstLectureSeule}">
-                    <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                         <PathIcon Data="{x:Static vm:Icones.Cadenas}" Width="18" Height="18"
                                   Foreground="{DynamicResource WarningBrush}"
                                   VerticalAlignment="Center" />
-                        <TextBlock Text="Mode lecture seule : consultation uniquement. Création, modification et suppression désactivées."
+                        <TextBlock Grid.Column="1"
+                                   Text="Mode lecture seule : consultation uniquement. Création, modification et suppression désactivées."
                                    TextWrapping="Wrap" VerticalAlignment="Center" />
-                    </StackPanel>
+                    </Grid>
                 </Border>
 
                 <ContentControl Content="{Binding CurrentPage}" Margin="24" />

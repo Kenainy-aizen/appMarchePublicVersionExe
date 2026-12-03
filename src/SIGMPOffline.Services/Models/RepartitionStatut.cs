@@ -9,4 +9,20 @@ namespace SIGMPOffline.Services.Models;
 public sealed record RepartitionStatut(
     StatutExecution Statut,
     int Nombre,
-    double Pourcentage);
+    double Pourcentage)
+{
+    /// <summary>Statut considéré comme terminé (clôture ou réception définitive).</summary>
+    public bool EstTermine
+        => Statut is StatutExecution.Cloture or StatutExecution.ReceptionDefinitive;
+
+    /// <summary>Statut correspondant à une exécution active.</summary>
+    public bool EstEnCours
+        => Statut is StatutExecution.EnCours or StatutExecution.ReceptionProvisoire;
+
+    /// <summary>Statut non démarré, affiché avec une couleur neutre.</summary>
+    public bool EstNonDemarre => Statut == StatutExecution.NonDemarre;
+
+    /// <summary>Statut interrompu (résilié ou annulé), affiché en rouge.</summary>
+    public bool EstInterrompu
+        => Statut is StatutExecution.Resilie or StatutExecution.Annule;
+}
