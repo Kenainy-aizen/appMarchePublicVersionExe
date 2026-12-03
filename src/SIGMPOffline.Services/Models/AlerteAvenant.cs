@@ -61,6 +61,30 @@ public sealed record AlerteAvenant(
     public string ResumeDelai
         => $"Délai : +{PourcentageDelai.ToString("0.#", CultureFrancaise)} % (seuil {SeuilsAvenants.SeuilDelaiPourcent.ToString("0.#", CultureFrancaise)} %)";
 
+    /// <summary>Échelle des jauges, en % du seuil : vert jusqu'à 80, orange jusqu'à 100, rouge au-delà jusqu'à 150.</summary>
+    public const double EchelleJauge = 150d;
+
+    /// <summary>Position de la jauge de montant (en % du seuil, plafonnée à l'échelle).</summary>
+    public double JaugeMontant => PositionJauge(PourcentageMontant, SeuilsAvenants.SeuilMontantPourcent);
+
+    /// <summary>Position de la jauge de délai (en % du seuil, plafonnée à l'échelle).</summary>
+    public double JaugeDelai => PositionJauge(PourcentageDelai, SeuilsAvenants.SeuilDelaiPourcent);
+
+    /// <summary>Le montant est proche du seuil (orange).</summary>
+    public bool MontantEstAttention => NiveauMontant == NiveauAvenant.Attention;
+
+    /// <summary>Le montant a atteint le seuil (rouge).</summary>
+    public bool MontantEstDepassement => NiveauMontant == NiveauAvenant.Depassement;
+
+    /// <summary>Le délai est proche du seuil (orange).</summary>
+    public bool DelaiEstAttention => NiveauDelai == NiveauAvenant.Attention;
+
+    /// <summary>Le délai a atteint le seuil (rouge).</summary>
+    public bool DelaiEstDepassement => NiveauDelai == NiveauAvenant.Depassement;
+
+    private static double PositionJauge(decimal pourcentage, decimal seuil)
+        => Math.Min(EchelleJauge, (double)(pourcentage * 100m / seuil));
+
     /// <summary>Plus forte proportion du seuil atteinte, pour le tri.</summary>
     public decimal RatioSeuil => Math.Max(
         PourcentageMontant / SeuilsAvenants.SeuilMontantPourcent,

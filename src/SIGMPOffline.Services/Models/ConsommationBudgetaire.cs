@@ -31,6 +31,30 @@ public sealed record ConsommationBudgetaire(string Libelle, decimal Previsionnel
         ? $"Engagé : {Montant(Engage)} ({taux.ToString("0.#", CultureInfo.GetCultureInfo("fr-FR"))} %)"
         : $"Engagé : {Montant(Engage)}";
 
+    /// <summary>Formate un montant de façon compacte (« 1,2 M Ar », « 3,4 Md Ar ») pour les petits espaces.</summary>
+    public static string MontantCompact(decimal valeur)
+    {
+        var francais = CultureInfo.GetCultureInfo("fr-FR");
+        var absolu = Math.Abs(valeur);
+
+        if (absolu >= 1_000_000_000m)
+        {
+            return $"{(valeur / 1_000_000_000m).ToString("0.#", francais)} Md Ar";
+        }
+
+        if (absolu >= 1_000_000m)
+        {
+            return $"{(valeur / 1_000_000m).ToString("0.#", francais)} M Ar";
+        }
+
+        if (absolu >= 1_000m)
+        {
+            return $"{(valeur / 1_000m).ToString("0.#", francais)} k Ar";
+        }
+
+        return $"{valeur.ToString("0", francais)} Ar";
+    }
+
     /// <summary>Formate un montant en ariary avec séparateur de milliers.</summary>
     public static string Montant(decimal valeur)
         => valeur.ToString("N0", CultureInfo.InvariantCulture).Replace(',', ' ') + " Ar";

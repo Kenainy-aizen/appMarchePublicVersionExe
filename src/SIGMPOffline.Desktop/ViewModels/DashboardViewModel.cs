@@ -70,6 +70,21 @@ public partial class DashboardViewModel : ViewModelBase, IPageViewModel
     /// <summary>Marchés proches du plafond d'avenants ou l'ayant dépassé.</summary>
     public ObservableCollection<AlerteAvenant> AlertesAvenants { get; } = new();
 
+    /// <summary>Colonnes verticales prévu / engagé par trimestre.</summary>
+    public ObservableCollection<ColonneGraphique> ColonnesTrimestre { get; } = new();
+
+    /// <summary>Colonnes verticales des échéances des trois prochains mois.</summary>
+    public ObservableCollection<ColonneGraphique> ColonnesEcheances { get; } = new();
+
+    /// <summary>Parts de l'anneau de répartition par statut (légende comprise).</summary>
+    public ObservableCollection<PartDonut> PartsStatut { get; } = new();
+
+    /// <summary>Arcs de l'anneau par nature de marché (natures sans prévisionnel absentes).</summary>
+    public ObservableCollection<PartDonut> PartsNatures { get; } = new();
+
+    /// <summary>Légende de l'anneau par nature : les quatre natures, avec prévisionnel et engagé.</summary>
+    public ObservableCollection<PartDonut> LegendeNatures { get; } = new();
+
     [ObservableProperty] private string _vueConsommation = VueTrimestre;
     [ObservableProperty] private int _totalMarches;
     [ObservableProperty] private int _marchesEnCours;
@@ -110,6 +125,16 @@ public partial class DashboardViewModel : ViewModelBase, IPageViewModel
     public string TitreAlertes => $"Marchés en retard ({Alertes.Count})";
 
     public string TitreEcheances => $"Échéances à {NombreJoursEcheances} jours ({Echeances.Count})";
+
+    /// <summary>Histogramme vertical affiché pour la vue « Par trimestre ».</summary>
+    public bool EstVueTrimestre => VueConsommation == VueTrimestre;
+
+    /// <summary>Barres horizontales affichées pour la vue « Par service bénéficiaire ».</summary>
+    public bool EstVueService => VueConsommation == VueService;
+
+    /// <summary>Total prévisionnel affiché au centre de l'anneau des natures.</summary>
+    public string TotalNaturesAffiche
+        => ConsommationBudgetaire.MontantCompact(_financier.ParNature.Sum(nature => nature.Previsionnel));
 
     public string TitreAvenants => $"Avenants à surveiller ({AlertesAvenants.Count})";
 
@@ -195,6 +220,8 @@ public partial class DashboardViewModel : ViewModelBase, IPageViewModel
             foreach (var mois in instantane.EcheancesParMois)
                 EcheancesMois.Add(mois);
 
+            ReconstruireGraphiquesOperationnels();
+
             _financier = instantane.Financier ?? DashboardFinancier.Vide;
             ReconstruireFinancier();
 
@@ -279,7 +306,11 @@ public partial class DashboardViewModel : ViewModelBase, IPageViewModel
     [RelayCommand]
     private void BasculerIncomplets() => AfficherTousIncomplets = !AfficherTousIncomplets;
 
-    partial void OnVueConsommationChanged(string value) => ReconstruireConsommation();
+    partial void OnVueConsommationChanged(string value)
+    {
+        OnPropertyChanged(nameof(EstVueTrimestre));
+        OnPropertyChanged(nameof(EstVueService));
+    }
 
     partial void OnExerciceFiltreChanged(string value)
     {
@@ -394,13 +425,8 @@ public partial class DashboardViewModel : ViewModelBase, IPageViewModel
     private void ReconstruireFinancier()
     {
         ReconstruireConsommation();
-
-        ConsommationNatures.Clear();
-        foreach (var nature in _financier.ParNature)
-        {
-            ConsommationNatures.Add(new ConsommationBudgetaire(
-                Libelles.Pour(nature.Nature), nature.Previsionnel, nature.Engage));
-        }
+        ReconstruireColonnesTrimestre();
+        ReconstruireNatures();
 
         AlertesAvenants.Clear();
         foreach (var alerte in _financier.Avenants)
@@ -408,20 +434,122 @@ public partial class DashboardViewModel : ViewModelBase, IPageViewModel
             AlertesAvenants.Add(alerte);
         }
 
-        OnPropertyChanged(nameof(MaximumNatures));
         OnPropertyChanged(nameof(TitreAvenants));
     }
 
+    /// <summary>Barres horizontales par service bénéficiaire.</summary>
     private void ReconstruireConsommation()
     {
         Consommation.Clear();
-        var source = VueConsommation == VueService ? _financier.ParService : _financier.ParTrimestre;
-        foreach (var ligne in source)
+        foreach (var ligne in _financier.ParService)
         {
             Consommation.Add(ligne);
         }
 
         OnPropertyChanged(nameof(MaximumConsommation));
+    }
+
+    private void ReconstruireColonnesTrimestre()
+    {
+        ColonnesTrimestre.Clear();
+
+        var lignes = _financier.ParTrimestre;
+        var maximum = lignes.Count == 0
+            ? 0d
+            : lignes.Max(ligne => Math.Max(ligne.PrevisionnelValeur, ligne.EngageValeur));
+
+        foreach (var ligne in lignes)
+        {
+            var taux = ligne.TauxEngagement is { } valeur
+                ? $"{valeur.ToString("0.#", CultureFrancaise)} %"
+                : "–";
+
+            ColonnesTrimestre.Add(new ColonneGraphique(
+                ligne.Libelle,
+                taux,
+                $"{ligne.Libelle} — {ligne.PrevisionnelAffiche} · {ligne.EngageAffiche}",
+                ColonneGraphique.Hauteur(ligne.PrevisionnelValeur, maximum),
+                ColonneGraphique.Hauteur(ligne.EngageValeur, maximum),
+                true));
+        }
+    }
+
+    private void ReconstruireNatures()
+    {
+        ConsommationNatures.Clear();
+        LegendeNatures.Clear();
+
+        var entrees = new List<(string Libelle, string Detail, double Valeur, string Couleur)>();
+        var total = (double)_financier.ParNature.Sum(nature => nature.Previsionnel);
+
+        for (var index = 0; index < _financier.ParNature.Count; index++)
+        {
+            var nature = _financier.ParNature[index];
+            var ligne = new ConsommationBudgetaire(Libelles.Pour(nature.Nature), nature.Previsionnel, nature.Engage);
+            var couleur = PaletteGraphiques.PourNature(index);
+            var detail = $"{ligne.PrevisionnelAffiche} · {ligne.EngageAffiche}";
+
+            ConsommationNatures.Add(ligne);
+            entrees.Add((ligne.Libelle, detail, ligne.PrevisionnelValeur, couleur));
+            LegendeNatures.Add(new PartDonut(
+                ligne.Libelle,
+                detail,
+                couleur,
+                string.Empty,
+                total > 0 ? ligne.PrevisionnelValeur / total : 0d));
+        }
+
+        PartsNatures.Clear();
+        foreach (var part in PartDonut.Construire(entrees))
+        {
+            PartsNatures.Add(part);
+        }
+
+        OnPropertyChanged(nameof(MaximumNatures));
+        OnPropertyChanged(nameof(TotalNaturesAffiche));
+    }
+
+    /// <summary>Anneau de répartition par statut et colonnes des échéances mensuelles.</summary>
+    private void ReconstruireGraphiquesOperationnels()
+    {
+        PartsStatut.Clear();
+        var entrees = Repartition.Select(ligne => (
+            Libelle: Libelles.Pour(ligne.Statut),
+            Detail: $"{ligne.Nombre} marché(s)",
+            Valeur: (double)ligne.Nombre,
+            Couleur: CouleurStatut(ligne)));
+        foreach (var part in PartDonut.Construire(entrees))
+        {
+            PartsStatut.Add(part);
+        }
+
+        ColonnesEcheances.Clear();
+        var maximum = EcheancesMois.Count == 0 ? 0d : EcheancesMois.Max(mois => (double)mois.Nombre);
+        foreach (var mois in EcheancesMois)
+        {
+            ColonnesEcheances.Add(new ColonneGraphique(
+                mois.Libelle,
+                mois.Nombre.ToString(CultureFrancaise),
+                $"{mois.Libelle} : {mois.Nombre} échéance(s)",
+                ColonneGraphique.Hauteur(mois.Nombre, maximum),
+                0d,
+                false));
+        }
+    }
+
+    private static string CouleurStatut(RepartitionStatut ligne)
+    {
+        if (ligne.EstTermine)
+        {
+            return PaletteGraphiques.Engage;
+        }
+
+        if (ligne.EstEnCours)
+        {
+            return PaletteGraphiques.Previsionnel;
+        }
+
+        return ligne.EstInterrompu ? PaletteGraphiques.Rouge : PaletteGraphiques.Neutre;
     }
 
     private static double Maximum(IReadOnlyCollection<ConsommationBudgetaire> lignes)

@@ -1,4 +1,5 @@
 using System.Globalization;
+using SIGMPOffline.Desktop.ViewModels;
 using SIGMPOffline.Domain.Common;
 using SIGMPOffline.Services.Models;
 using SkiaSharp;
@@ -22,10 +23,11 @@ public static class SynthesePdfExporter
     private static readonly SKTypeface Normale = SKTypeface.FromFamilyName("Arial", SKFontStyle.Normal) ?? SKTypeface.Default;
     private static readonly SKTypeface Grasse = SKTypeface.FromFamilyName("Arial", SKFontStyle.Bold) ?? SKTypeface.Default;
 
-    private static readonly SKColor CouleurPrevu = new(0x4A, 0x7F, 0xB5);
-    private static readonly SKColor CouleurEngage = new(0x2E, 0x9E, 0x6B);
-    private static readonly SKColor CouleurOrange = new(0xE0, 0x8A, 0x1E);
-    private static readonly SKColor CouleurRouge = new(0xC6, 0x3B, 0x3B);
+    // Même charte que les graphiques de l'écran.
+    private static readonly SKColor CouleurPrevu = SKColor.Parse(PaletteGraphiques.Previsionnel);
+    private static readonly SKColor CouleurEngage = SKColor.Parse(PaletteGraphiques.Engage);
+    private static readonly SKColor CouleurOrange = SKColor.Parse(PaletteGraphiques.Orange);
+    private static readonly SKColor CouleurRouge = SKColor.Parse(PaletteGraphiques.Rouge);
 
     /// <summary>Écrit le PDF de synthèse.</summary>
     public static void Ecrire(string chemin, SyntheseTableauDeBord synthese)
@@ -50,9 +52,9 @@ public static class SynthesePdfExporter
 
         DessinerIndicateurs(rédacteur, synthese.Kpi);
 
-        DessinerGraphique(rédacteur, "Consommation budgétaire par trimestre", synthese.ParTrimestre);
+        DessinerColonnes(rédacteur, "Consommation budgétaire par trimestre", synthese.ParTrimestre);
         DessinerGraphique(rédacteur, "Consommation budgétaire par service bénéficiaire", LimiterServices(synthese.ParService));
-        DessinerGraphique(rédacteur, "Ventilation par nature de marché", synthese.ParNature);
+        DessinerAnneau(rédacteur, "Ventilation par nature de marché", synthese.ParNature);
 
         DessinerAvenants(rédacteur, synthese.Avenants);
         DessinerRetards(rédacteur, synthese.Retards);
@@ -117,13 +119,7 @@ public static class SynthesePdfExporter
             return;
         }
 
-        // Légende
-        r.Assurer(16f);
-        r.Canvas.DrawRect(new SKRect(Marge, r.Y, Marge + 8f, r.Y + 8f), r.Remplissage(CouleurPrevu));
-        r.Texte("Prévisionnel (PPM)", Marge + 12f, r.Y + 7f, r.PetitGris);
-        r.Canvas.DrawRect(new SKRect(Marge + 110f, r.Y, Marge + 118f, r.Y + 8f), r.Remplissage(CouleurEngage));
-        r.Texte("Engagé (marchés, avenants inclus)", Marge + 122f, r.Y + 7f, r.PetitGris);
-        r.Avancer(16f);
+        DessinerLegende(r);
 
         var maximum = (float)Math.Max(1m, lignes.Max(ligne => Math.Max(ligne.Previsionnel, ligne.Engage)));
         const float largeurLibelle = 120f;
@@ -151,6 +147,146 @@ public static class SynthesePdfExporter
 
         r.Espace(8f);
     }
+
+    private static void DessinerLegende(Redacteur r)
+    {
+        r.Assurer(16f);
+        r.Canvas.DrawRect(new SKRect(Marge, r.Y, Marge + 8f, r.Y + 8f), r.Remplissage(CouleurPrevu));
+        r.Texte("Prévisionnel (PPM)", Marge + 12f, r.Y + 7f, r.PetitGris);
+        r.Canvas.DrawRect(new SKRect(Marge + 110f, r.Y, Marge + 118f, r.Y + 8f), r.Remplissage(CouleurEngage));
+        r.Texte("Engagé (marchés, avenants inclus)", Marge + 122f, r.Y + 7f, r.PetitGris);
+        r.Avancer(16f);
+    }
+
+    private static bool SansDonnees(IReadOnlyList<ConsommationBudgetaire> lignes)
+        => lignes.Count == 0 || lignes.All(ligne => ligne.Previsionnel == 0 && ligne.Engage == 0);
+
+    /// <summary>Histogramme vertical : prévu (bleu) et engagé (vert) côte à côte, taux d'engagement au-dessus.</summary>
+    private static void DessinerColonnes(Redacteur r, string titre, IReadOnlyList<ConsommationBudgetaire> lignes)
+    {
+        r.SousTitre(titre);
+
+        if (SansDonnees(lignes))
+        {
+            r.Ligne("Aucune donnée pour ces filtres.", r.PetitGris);
+            r.Espace(8f);
+            return;
+        }
+
+        DessinerLegende(r);
+        r.Assurer(160f);
+
+        const float zone = 100f;
+        const float largeurColonne = 22f;
+        const float ecart = 3f;
+
+        var maximum = (float)Math.Max(1m, lignes.Max(ligne => Math.Max(ligne.Previsionnel, ligne.Engage)));
+        var ligneBase = r.Y + 14f + zone;
+        var largeurEmplacement = LargeurUtile / lignes.Count;
+
+        for (var index = 0; index < lignes.Count; index++)
+        {
+            var ligne = lignes[index];
+            var centre = Marge + (largeurEmplacement * (index + 0.5f));
+            var xPrevu = centre - largeurColonne - (ecart / 2f);
+            var xEngage = centre + (ecart / 2f);
+
+            var hauteurPrevu = Hauteur(ligne.Previsionnel, maximum, zone);
+            var hauteurEngage = Hauteur(ligne.Engage, maximum, zone);
+
+            r.Canvas.DrawRect(new SKRect(xPrevu, ligneBase - hauteurPrevu, xPrevu + largeurColonne, ligneBase), r.Remplissage(CouleurPrevu));
+            r.Canvas.DrawRect(new SKRect(xEngage, ligneBase - hauteurEngage, xEngage + largeurColonne, ligneBase), r.Remplissage(CouleurEngage));
+
+            var taux = ligne.TauxEngagement is { } valeur
+                ? $"{valeur.ToString("0.#", CultureInfo.GetCultureInfo("fr-FR"))} %"
+                : "–";
+            Centrer(r, taux, r.PetitGras, centre, ligneBase - Math.Max(hauteurPrevu, hauteurEngage) - 3f);
+
+            Centrer(r, ligne.Libelle, r.Corps, centre, ligneBase + 11f);
+            Centrer(r, ConsommationBudgetaire.MontantCompact(ligne.Previsionnel), r.PetitGris, centre, ligneBase + 20f);
+            Centrer(r, ConsommationBudgetaire.MontantCompact(ligne.Engage), r.PetitGris, centre, ligneBase + 29f);
+        }
+
+        r.Canvas.DrawLine(Marge, ligneBase, Marge + LargeurUtile, ligneBase, r.Trait);
+        r.Avancer(160f);
+        r.Espace(8f);
+    }
+
+    /// <summary>Anneau de répartition du prévisionnel par nature, légende avec prévu et engagé à droite.</summary>
+    private static void DessinerAnneau(Redacteur r, string titre, IReadOnlyList<ConsommationBudgetaire> lignes)
+    {
+        r.SousTitre(titre);
+
+        var total = lignes.Sum(ligne => ligne.Previsionnel);
+        if (total <= 0)
+        {
+            r.Ligne("Aucune donnée pour ces filtres.", r.PetitGris);
+            r.Espace(8f);
+            return;
+        }
+
+        r.Assurer(130f);
+
+        const float rayon = 42f;
+        const float epaisseur = 16f;
+        var centreX = Marge + 60f;
+        var centreY = r.Y + 60f;
+        var zone = new SKRect(centreX - rayon, centreY - rayon, centreX + rayon, centreY + rayon);
+
+        using (var piste = new SKPaint { Color = new SKColor(0xE5, 0xE7, 0xEB), IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = epaisseur })
+        {
+            r.Canvas.DrawCircle(centreX, centreY, rayon, piste);
+        }
+
+        var angle = -90f;
+        var partsAffichees = lignes.Count(ligne => ligne.Previsionnel > 0);
+        for (var index = 0; index < lignes.Count; index++)
+        {
+            if (lignes[index].Previsionnel <= 0)
+            {
+                continue;
+            }
+
+            var balayage = (float)(lignes[index].Previsionnel / total * 360m);
+            using var pinceau = new SKPaint
+            {
+                Color = SKColor.Parse(PaletteGraphiques.PourNature(index)),
+                IsAntialias = true,
+                Style = SKPaintStyle.Stroke,
+                StrokeWidth = epaisseur
+            };
+
+            var trace = partsAffichees == 1 ? 360f : Math.Max(balayage - 1.2f, 0.5f);
+            r.Canvas.DrawArc(zone, angle, trace, false, pinceau);
+            angle += balayage;
+        }
+
+        Centrer(r, ConsommationBudgetaire.MontantCompact(total), r.PetitGras, centreX, centreY + 1f);
+        Centrer(r, "prévu", r.PetitGris, centreX, centreY + 11f);
+
+        var xLegende = Marge + 140f;
+        for (var index = 0; index < lignes.Count; index++)
+        {
+            var ligne = lignes[index];
+            var haut = r.Y + 8f + (index * 28f);
+
+            using var pastille = new SKPaint { Color = SKColor.Parse(PaletteGraphiques.PourNature(index)), IsAntialias = true, Style = SKPaintStyle.Fill };
+            r.Canvas.DrawRect(new SKRect(xLegende, haut, xLegende + 8f, haut + 8f), pastille);
+
+            var part = (ligne.Previsionnel / total * 100m).ToString("0.#", CultureInfo.GetCultureInfo("fr-FR"));
+            r.Texte($"{ligne.Libelle}  ({part} %)", xLegende + 13f, haut + 7f, r.PetitGras);
+            r.Texte($"{ligne.PrevisionnelAffiche}  ·  {ligne.EngageAffiche}", xLegende + 13f, haut + 17f, r.PetitGris);
+        }
+
+        r.Avancer(130f);
+        r.Espace(8f);
+    }
+
+    private static float Hauteur(decimal valeur, float maximum, float zone)
+        => valeur <= 0 ? 0f : Math.Max(1.5f, (float)valeur / maximum * zone);
+
+    private static void Centrer(Redacteur r, string texte, SKFont police, float centre, float baseline)
+        => r.Texte(texte, centre - (police.MeasureText(texte) / 2f), baseline, police);
 
     private static void DessinerAvenants(Redacteur r, IReadOnlyList<AlerteAvenant> avenants)
     {
