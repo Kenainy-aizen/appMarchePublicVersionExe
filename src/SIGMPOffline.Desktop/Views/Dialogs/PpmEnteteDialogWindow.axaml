@@ -34,7 +34,7 @@
                                Value="{Binding AnneeExercice}"
                                IsEnabled="{Binding AnneeModifiable}"
                                Minimum="2000" Maximum="2100"
-                               FormatString="N0" ShowButtonSpinner="False"
+                               FormatString="0" ShowButtonSpinner="False"
                                HorizontalAlignment="Stretch" />
 
                 <TextBlock Classes="field-label" Grid.Row="2" Grid.Column="0"

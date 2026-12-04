@@ -1,6 +1,13 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
+    <Styles.Resources>
+        <!-- Texte affiché par un sélecteur de date tant qu'aucune date n'est choisie. -->
+        <x:String x:Key="StringDatePickerDayText">jour</x:String>
+        <x:String x:Key="StringDatePickerMonthText">mois</x:String>
+        <x:String x:Key="StringDatePickerYearText">année</x:String>
+    </Styles.Resources>
+
     <!--
         Bibliothèque de styles réutilisables — SIGMP Offline.
 
@@ -415,10 +422,12 @@
     <Style Selector="DatePicker">
         <Setter Property="MinHeight" Value="36" />
         <Setter Property="FontSize" Value="{DynamicResource TailleTexteBase}" />
-        <!-- Libellés localisés : le contrôle Avalonia utilise « day/month/year » par défaut. -->
-        <Setter Property="DayFormat" Value="jour" />
-        <Setter Property="MonthFormat" Value="mois" />
-        <Setter Property="YearFormat" Value="année" />
+        <!-- DayFormat / MonthFormat / YearFormat sont des FORMATS de date (« dd », « MMMM », « yyyy »),
+             pas des libellés : « jour » ou « mois » y seraient interprétés comme des codes de format
+             (« mois » affichait « 0oi0 »). Les libellés du champ vide sont dans Styles.Resources. -->
+        <Setter Property="DayFormat" Value="dd" />
+        <Setter Property="MonthFormat" Value="MMMM" />
+        <Setter Property="YearFormat" Value="yyyy" />
     </Style>
 
     <!-- =========================================================
