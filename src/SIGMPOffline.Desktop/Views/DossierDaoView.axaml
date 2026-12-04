@@ -387,34 +387,41 @@
                                         </Border>
 
                                         <Border DockPanel.Dock="Top" Classes="list-header">
-                                            <Grid ColumnDefinitions="40,*,160,90,88" ColumnSpacing="8">
+                                            <Grid ColumnDefinitions="40,*,180,150,90,88" ColumnSpacing="8">
                                                 <TextBlock Grid.Column="0" Text="N°" />
                                                 <TextBlock Grid.Column="1" Text="Entreprise" />
-                                                <TextBlock Grid.Column="2" Text="Montant de l'offre" HorizontalAlignment="Right" />
-                                                <TextBlock Grid.Column="3" Text="Statut" HorizontalAlignment="Right" />
-                                                <TextBlock Grid.Column="4" Text="Actions" HorizontalAlignment="Right" />
+                                                <TextBlock Grid.Column="2" Text="Contact" />
+                                                <TextBlock Grid.Column="3" Text="Montant de l'offre" HorizontalAlignment="Right" />
+                                                <TextBlock Grid.Column="4" Text="Statut" HorizontalAlignment="Right" />
+                                                <TextBlock Grid.Column="5" Text="Actions" HorizontalAlignment="Right" />
                                             </Grid>
                                         </Border>
 
                                         <ListBox ItemsSource="{Binding Candidats}" SelectedItem="{Binding CandidatSelectionne}">
                                             <ListBox.ItemTemplate>
                                                 <DataTemplate x:DataType="vm:LigneCandidat">
-                                                    <Grid ColumnDefinitions="40,*,160,90,88" ColumnSpacing="8"
+                                                    <Grid ColumnDefinitions="40,*,180,150,90,88" ColumnSpacing="8"
                                                           MinHeight="48" VerticalAlignment="Center">
                                                         <TextBlock Grid.Column="0" Text="{Binding Numero}" Classes="muted"
                                                                    VerticalAlignment="Center" />
-                                                        <TextBlock Grid.Column="1" Text="{Binding NomEntreprise}"
-                                                                   FontWeight="SemiBold" VerticalAlignment="Center"
-                                                                   TextWrapping="Wrap" />
-                                                        <TextBlock Grid.Column="2"
+                                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                                                            <TextBlock Text="{Binding NomEntreprise}"
+                                                                       FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                            <TextBlock Text="{Binding NumStat}" Classes="muted" />
+                                                        </StackPanel>
+                                                        <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="1">
+                                                            <TextBlock Text="{Binding Telephone}" TextWrapping="Wrap" />
+                                                            <TextBlock Text="{Binding Email}" Classes="muted" TextWrapping="Wrap" />
+                                                        </StackPanel>
+                                                        <TextBlock Grid.Column="3"
                                                                    Text="{Binding MontantOffre, StringFormat='{}{0:N0} Ar'}"
                                                                    HorizontalAlignment="Right" VerticalAlignment="Center" />
-                                                        <Border Grid.Column="3" Classes="badge success"
+                                                        <Border Grid.Column="4" Classes="badge success"
                                                                 HorizontalAlignment="Right" VerticalAlignment="Center"
                                                                 IsVisible="{Binding EstRetenu}">
                                                             <TextBlock Text="Retenu" />
                                                         </Border>
-                                                        <StackPanel Grid.Column="4" Orientation="Horizontal"
+                                                        <StackPanel Grid.Column="5" Orientation="Horizontal"
                                                                     HorizontalAlignment="Right" VerticalAlignment="Center"
                                                                     Spacing="4">
                                                             <Button Classes="icon row-action modify"
@@ -464,10 +471,10 @@
                                         </Border>
 
                                         <Border DockPanel.Dock="Top" Classes="list-header">
-                                            <Grid ColumnDefinitions="40,*,160,140,88" ColumnSpacing="8">
+                                            <Grid ColumnDefinitions="40,*,180,140,88" ColumnSpacing="8">
                                                 <TextBlock Grid.Column="0" Text="N°" />
-                                                <TextBlock Grid.Column="1" Text="Raison sociale" />
-                                                <TextBlock Grid.Column="2" Text="N° stat." />
+                                                <TextBlock Grid.Column="1" Text="Entreprise" />
+                                                <TextBlock Grid.Column="2" Text="Contact" />
                                                 <TextBlock Grid.Column="3" Text="Date d'achat" HorizontalAlignment="Right" />
                                                 <TextBlock Grid.Column="4" Text="Actions" HorizontalAlignment="Right" />
                                             </Grid>
@@ -476,14 +483,19 @@
                                         <ListBox ItemsSource="{Binding Acheteurs}" SelectedItem="{Binding AcheteurSelectionne}">
                                             <ListBox.ItemTemplate>
                                                 <DataTemplate x:DataType="vm:LigneAcheteur">
-                                                    <Grid ColumnDefinitions="40,*,160,140,88" ColumnSpacing="8"
+                                                    <Grid ColumnDefinitions="40,*,180,140,88" ColumnSpacing="8"
                                                           MinHeight="48" VerticalAlignment="Center">
                                                         <TextBlock Grid.Column="0" Text="{Binding Numero}" Classes="muted"
                                                                    VerticalAlignment="Center" />
-                                                        <TextBlock Grid.Column="1" Text="{Binding RaisonSociale}"
-                                                                   FontWeight="SemiBold" VerticalAlignment="Center" />
-                                                        <TextBlock Grid.Column="2" Text="{Binding NumStat}" Classes="muted"
-                                                                   VerticalAlignment="Center" />
+                                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                                                            <TextBlock Text="{Binding RaisonSociale}" FontWeight="SemiBold"
+                                                                       TextWrapping="Wrap" />
+                                                            <TextBlock Text="{Binding NumStat}" Classes="muted" />
+                                                        </StackPanel>
+                                                        <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="1">
+                                                            <TextBlock Text="{Binding Telephone}" TextWrapping="Wrap" />
+                                                            <TextBlock Text="{Binding Email}" Classes="muted" TextWrapping="Wrap" />
+                                                        </StackPanel>
                                                         <TextBlock Grid.Column="3"
                                                                    Text="{Binding DateAchat, StringFormat='{}{0:dd/MM/yyyy}'}"
                                                                    HorizontalAlignment="Right" VerticalAlignment="Center" />

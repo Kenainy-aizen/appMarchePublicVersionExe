@@ -4,6 +4,7 @@ using SIGMPOffline.Services.Auth;
 using SIGMPOffline.Services.Backup;
 using SIGMPOffline.Services.Dashboard;
 using SIGMPOffline.Services.Dao;
+using SIGMPOffline.Services.Entreprises;
 using SIGMPOffline.Services.Marches;
 using SIGMPOffline.Services.Ppm;
 using SIGMPOffline.Services.Scoping;
@@ -21,6 +22,7 @@ public static class ServicesServiceCollectionExtensions
         services.AddSingleton<IScopeRunner, ScopeRunner>();
 
         services.AddScoped<IPpmService, PpmService>();
+        services.AddScoped<IEntrepriseService, EntrepriseService>();
         services.AddScoped<IDossierDaoService, DossierDaoService>();
         services.AddScoped<IMarcheService, MarcheService>();
         services.AddScoped<ISuiviExecutionService, SuiviExecutionService>();

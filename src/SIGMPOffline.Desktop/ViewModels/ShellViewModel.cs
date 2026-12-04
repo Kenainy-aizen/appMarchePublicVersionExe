@@ -21,6 +21,7 @@ public partial class ShellViewModel : ViewModelBase
     private readonly ModeLectureService _modeLecture;
     private readonly DashboardViewModel _dashboard;
     private readonly PpmViewModel _ppm;
+    private readonly EntreprisesViewModel _entreprises;
     private readonly DossierDaoViewModel _dao;
     private readonly MarcheViewModel _marches;
     private readonly SuiviViewModel _suivi;
@@ -81,6 +82,7 @@ public partial class ShellViewModel : ViewModelBase
         ModeLectureService modeLecture,
         DashboardViewModel dashboard,
         PpmViewModel ppm,
+        EntreprisesViewModel entreprises,
         DossierDaoViewModel dao,
         MarcheViewModel marches,
         SuiviViewModel suivi,
@@ -92,6 +94,7 @@ public partial class ShellViewModel : ViewModelBase
         _modeLecture = modeLecture ?? throw new ArgumentNullException(nameof(modeLecture));
         _dashboard = dashboard ?? throw new ArgumentNullException(nameof(dashboard));
         _ppm = ppm ?? throw new ArgumentNullException(nameof(ppm));
+        _entreprises = entreprises ?? throw new ArgumentNullException(nameof(entreprises));
         _dao = dao ?? throw new ArgumentNullException(nameof(dao));
         _marches = marches ?? throw new ArgumentNullException(nameof(marches));
         _suivi = suivi ?? throw new ArgumentNullException(nameof(suivi));
@@ -99,7 +102,7 @@ public partial class ShellViewModel : ViewModelBase
         _gestionComptes = gestionComptes ?? throw new ArgumentNullException(nameof(gestionComptes));
 
         NavigationItems = CreerNavigationItems(
-            estAdministrateur: false, _dashboard, _ppm, _dao, _marches, _suivi, _backup);
+            estAdministrateur: false, _dashboard, _ppm, _entreprises, _dao, _marches, _suivi, _backup);
 
         _selectedItem = NavigationItems[0];
         _currentPage = _selectedItem.ViewModel;
@@ -223,7 +226,7 @@ public partial class ShellViewModel : ViewModelBase
         EstAdministrateur = _auth.EstAdministrateur;
         EstLectureSeule = !_auth.PeutModifier;
         NavigationItems = CreerNavigationItems(
-            EstAdministrateur, _dashboard, _ppm, _dao, _marches, _suivi, _backup);
+            EstAdministrateur, _dashboard, _ppm, _entreprises, _dao, _marches, _suivi, _backup);
         OnPropertyChanged(nameof(NavigationItems));
         OnPropertyChanged(nameof(PeutBasculerLectureSeule));
         OnPropertyChanged(nameof(PeutGererComptes));
@@ -425,6 +428,7 @@ public partial class ShellViewModel : ViewModelBase
         bool estAdministrateur,
         DashboardViewModel dashboard,
         PpmViewModel ppm,
+        EntreprisesViewModel entreprises,
         DossierDaoViewModel dao,
         MarcheViewModel marches,
         SuiviViewModel suivi,
@@ -434,6 +438,7 @@ public partial class ShellViewModel : ViewModelBase
         {
             new("Tableau de bord", Icones.TableauDeBord, dashboard),
             new("Plan de passation (PPM)", Icones.Ppm, ppm),
+            new("Entreprises", Icones.Entreprises, entreprises),
             new("DAO & Attribution", Icones.Dao, dao),
             new("Marchés", Icones.Marche, marches),
             new("Suivi d'exécution", Icones.Suivi, suivi)

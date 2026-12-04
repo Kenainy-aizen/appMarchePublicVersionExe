@@ -21,9 +21,10 @@ au démarrage.
 | 2 | `PpmDetail` | `PPMDetail` | `NumPPMDetail` | `NumPPMEntete → PPMEntete` | Lignes du PPM |
 | 3 | `PpmBeneficiaire` | `PPMBeneficiaire` | `Id` | `NumPPMDetail → PPMDetail` | Services bénéficiaires d'une ligne et montants affectés |
 | 4 | `DossierDao` | `DossierDAO` | `RefDossier` | `NumPPMDetail → PPMDetail`, `IdProvince → Province` | Dossier d'Appel d'Offres |
-| 5 | `AcheteurDao` | `AcheteurDAO` | `IdAcheteur` | `RefDossier → DossierDao` | Acheteur du dossier DAO (et titulaire possible) |
-| 6 | `Candidat` | `Candidat` | `IdCandidat` | `RefDossier → DossierDao` | Soumissionnaire / candidat |
-| 7 | `Marche` | `Marche` | `RefMarche` | `RefDossier → DossierDao`, `NumStatTitulaire → AcheteurDao`, `IdProvince → Province` | Contrat formalisé |
+| 4 bis | `Entreprise` | `Entreprise` | `IdEntreprise` | — | Référentiel unique partagé (candidats, acheteurs, titulaires) |
+| 5 | `AcheteurDao` | `AcheteurDAO` | `IdAcheteur` | `RefDossier → DossierDao`, `IdEntreprise → Entreprise` | Acheteur du dossier DAO (et titulaire possible) |
+| 6 | `Candidat` | `Candidat` | `IdCandidat` | `RefDossier → DossierDao`, `IdEntreprise → Entreprise` | Soumissionnaire / candidat |
+| 7 | `Marche` | `Marche` | `RefMarche` | `RefDossier → DossierDao`, `IdEntrepriseTitulaire → Entreprise`, `IdProvince → Province` | Contrat formalisé |
 | 8 | `ElementMarche` | `ElementMarche` | `CodeElement` | `RefMarche → Marche` | Articles / bordereau |
 | 9 | `SuiviExecution` | `SuiviExecution` | `IdSuivi` | `RefMarche → Marche` | TEF, OS, réceptions, clôture |
 | 10 | `Avenant` | `Avenant` | `IdAvenant` | `RefMarche → Marche` | Avenants au marché |
@@ -39,6 +40,11 @@ au démarrage.
 ConfigurationApp (1 ligne)
 
 Province (1) ──< (N) PPMEntete │ DossierDAO │ Marche
+
+Entreprise (référentiel partagé)
+   ├──< (N) Candidat
+   ├──< (N) AcheteurDAO
+   └──< (N) Marche (titulaire)
 
 PPMEntete (1) ──< (N) PPMDetail
                               ├──< (N) PPMBeneficiaire     [CASCADE]
@@ -57,6 +63,11 @@ PPMEntete (1) ──< (N) PPMDetail
 > étrangère `IdProvince`. Toutes les entités filles héritent de la province de leur
 > parent. L'application n'expose que les données de la province ouverte ; les
 > nouvelles entités y sont automatiquement rattachées.
+>
+> **Référentiel partagé** : `Entreprise` ne porte pas `IdProvince`. Une même
+> entreprise peut donc être candidate, acheteuse ou titulaire dans plusieurs
+> provinces ; les écrans de sélection la proposent quelle que soit la province
+> ouverte.
 
 ## Détail des champs
 
@@ -106,23 +117,38 @@ PPMEntete (1) ──< (N) PPMDetail
 - `DateCreation` (date saisie manuellement dans l'en-tête du DAO), `ObjetDossier`,
   `CoutCahierCharges`, `MontantCaution`
 
+### 4 bis. Entreprise
+
+- `IdEntreprise` (PK, auto-incrément)
+- `NumStat` (texte 50, obligatoire, **unique** insensible à la casse après normalisation)
+- `NumNIF` (texte 50, obligatoire, unique)
+- `RaisonSociale` (texte 200, obligatoire, indexée)
+- `Adresse` (texte 300, nullable)
+- `Telephone` (texte 30, nullable, normalisé au format `+261 34 12 345 67`)
+- `Email` (texte 200, nullable, normalisé en minuscules)
+- Référentiel **partagé entre les provinces** : l'entité ne porte pas `IdProvince`.
+  Elle est référencée par `Candidat`, `AcheteurDAO` et `Marche.IdEntrepriseTitulaire`.
+  La suppression est refusée tant qu'une candidature, un achat ou un marché l'utilise.
+
 ### 5. AcheteurDAO
 
 - `IdAcheteur` (PK, auto-incrément)
 - `RefDossier` (FK → `DossierDAO.RefDossier`)
-- `NumStat` (clé alternative unique), `NumNIF`, `RaisonSociale`, `Adresse`, `DateAchat`
+- `IdEntreprise` (FK → `Entreprise.IdEntreprise`) — index unique `(RefDossier, IdEntreprise)`
+- `DateAchat`
 
 ### 6. Candidat
 
 - `IdCandidat` (PK, auto-incrément)
 - `RefDossier` (FK → `DossierDAO.RefDossier`)
-- `NumStat`, `NumNIF`, `NomEntreprise`, `MontantOffre`, `EstRetenu`
+- `IdEntreprise` (FK → `Entreprise.IdEntreprise`) — index unique `(RefDossier, IdEntreprise)`
+- `MontantOffre`, `EstRetenu`
 
 ### 7. Marche
 
 - `RefMarche` (PK)
 - `RefDossier` (FK → `DossierDAO.RefDossier`, unique : 1 marché par dossier)
-- `NumStatTitulaire` (FK → `AcheteurDAO.NumStat`, nullable)
+- `IdEntrepriseTitulaire` (FK → `Entreprise.IdEntreprise`, nullable) — doit être un acheteur du dossier
 - `IdProvince` (FK → `Province.IdProvince`, nullable) — province propriétaire
 - `ObjetMarche`, `MontantHT`, `DelaiExecutionJours`, `StatutExecution`
 
@@ -228,6 +254,8 @@ lisibles directement en base.
 | `20261125185738_AccesVisiteur` | Anciens accès visiteurs par province |
 | `20261127182401_UtilisateursEtPermissions` | Comptes utilisateurs et droits par province (conversion des anciens accès) |
 | `20261128112505_HistoriqueEvenements` | Table `HistoriqueEvenement` (audit des opérations) |
+| `20261202112529_SuppressionMontantTtc` | Suppression du montant TTC du marché |
+| `20261204053103_RefactorEntrepriseReferentiel` | Référentiel unique `Entreprise` (fusion des champs société, reprise des données) |
 
 ## Authentification et isolation (multi-provinces)
 

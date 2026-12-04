@@ -16,17 +16,24 @@ public class CandidatConfiguration : IEntityTypeConfiguration<Candidat>
 
         builder.Property(x => x.IdCandidat).ValueGeneratedOnAdd();
         builder.Property(x => x.RefDossier).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.NumStat).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.NumNIF).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.NomEntreprise).HasMaxLength(200).IsRequired();
+        builder.Property(x => x.IdEntreprise).IsRequired();
         builder.Property(x => x.MontantOffre).HasConversion(DecimalConverters.Money);
 
         builder.HasIndex(x => x.RefDossier);
+        builder.HasIndex(x => x.IdEntreprise);
         builder.HasIndex(x => x.EstRetenu);
+
+        // Une entreprise n'apparaît qu'une fois comme candidate pour un dossier.
+        builder.HasIndex(x => new { x.RefDossier, x.IdEntreprise }).IsUnique();
 
         builder.HasOne(x => x.Dossier)
             .WithMany(x => x.Candidats)
             .HasForeignKey(x => x.RefDossier)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne(x => x.Entreprise)
+            .WithMany(x => x.Candidats)
+            .HasForeignKey(x => x.IdEntreprise)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

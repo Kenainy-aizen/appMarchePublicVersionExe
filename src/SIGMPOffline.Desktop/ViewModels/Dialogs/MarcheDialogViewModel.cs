@@ -7,14 +7,14 @@ namespace SIGMPOffline.Desktop.ViewModels.Dialogs;
 /// <summary>Formulaire de création / modification d'un marché (en-tête du contrat).</summary>
 public partial class MarcheDialogViewModel : DialogViewModelBase
 {
-    private static readonly OptionTitulaire Aucun = new(string.Empty, "(aucun titulaire)");
+    private static readonly OptionTitulaire Aucun = new(0, "(aucun titulaire)");
 
     private readonly bool _creation;
     private readonly IReadOnlyDictionary<string, IReadOnlyList<OptionTitulaire>> _titulairesParDossier;
 
     /// <summary>
     /// Crée le formulaire. <paramref name="existant"/> vaut <c>null</c> pour une création.
-    /// <paramref name="titulairesParDossier"/> fournit les acheteurs titulaires possibles par dossier.
+    /// <paramref name="titulairesParDossier"/> fournit les entreprises titulaires possibles par dossier.
     /// <paramref name="refDossierInitial"/> présélectionne un dossier à la création
     /// (par exemple lors d'un lancement depuis le module DAO).
     /// </summary>
@@ -37,7 +37,7 @@ public partial class MarcheDialogViewModel : DialogViewModelBase
         _dossierSelectionne = Dossiers.FirstOrDefault(d => d.RefDossier == refDossierCible)
             ?? Dossiers.FirstOrDefault();
 
-        RafraichirTitulaires(existant?.NumStatTitulaire);
+        RafraichirTitulaires(existant?.IdEntrepriseTitulaire);
     }
 
     /// <inheritdoc />
@@ -74,12 +74,12 @@ public partial class MarcheDialogViewModel : DialogViewModelBase
         ObjetMarche = ObjetMarche.Trim(),
         MontantHT = MontantHT,
         DelaiExecutionJours = DelaiExecutionJours,
-        NumStatTitulaire = string.IsNullOrWhiteSpace(TitulaireSelectionne?.NumStat)
-            ? null
-            : TitulaireSelectionne.NumStat
+        IdEntrepriseTitulaire = TitulaireSelectionne is { IdEntreprise: > 0 } titulaire
+            ? titulaire.IdEntreprise
+            : null
     };
 
-    private void RafraichirTitulaires(string? numStatTitulaire)
+    private void RafraichirTitulaires(int? idEntrepriseTitulaire)
     {
         Titulaires.Clear();
         Titulaires.Add(Aucun);
@@ -93,9 +93,8 @@ public partial class MarcheDialogViewModel : DialogViewModelBase
             }
         }
 
-        var cible = !string.IsNullOrWhiteSpace(numStatTitulaire)
-            ? Titulaires.FirstOrDefault(t =>
-                string.Equals(t.NumStat, numStatTitulaire, StringComparison.OrdinalIgnoreCase))
+        var cible = idEntrepriseTitulaire is > 0
+            ? Titulaires.FirstOrDefault(t => t.IdEntreprise == idEntrepriseTitulaire.Value)
             : null;
 
         TitulaireSelectionne = cible ?? Titulaires[0];

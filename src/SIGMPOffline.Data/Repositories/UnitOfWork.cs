@@ -16,6 +16,7 @@ public class UnitOfWork : IUnitOfWork
         _context = context ?? throw new ArgumentNullException(nameof(context));
 
         Ppm = new PpmRepository(_context);
+        Entreprises = new EntrepriseRepository(_context);
         Dossiers = new DossierDaoRepository(_context);
         Marches = new MarcheRepository(_context);
         Provinces = new ProvinceRepository(_context);
@@ -24,6 +25,9 @@ public class UnitOfWork : IUnitOfWork
 
     /// <inheritdoc />
     public IPpmRepository Ppm { get; }
+
+    /// <inheritdoc />
+    public IEntrepriseRepository Entreprises { get; }
 
     /// <inheritdoc />
     public IDossierDaoRepository Dossiers { get; }

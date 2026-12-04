@@ -18,10 +18,10 @@ public class DialoguesMarcheTests
         {
             ["DOS-1"] =
             [
-                new OptionTitulaire("STAT-1", "ACME"),
-                new OptionTitulaire("STAT-2", "Beta")
+                new OptionTitulaire(1, "ACME"),
+                new OptionTitulaire(2, "Beta")
             ],
-            ["DOS-2"] = [new OptionTitulaire("STAT-3", "Gamma")]
+            ["DOS-2"] = [new OptionTitulaire(3, "Gamma")]
         };
 
     [Fact]
@@ -76,14 +76,14 @@ public class DialoguesMarcheTests
             MontantHT = 1000m,
             DelaiExecutionJours = 30,
             DossierSelectionne = Dossiers()[1],
-            TitulaireSelectionne = new OptionTitulaire("STAT-3", "Gamma")
+            TitulaireSelectionne = new OptionTitulaire(3, "Gamma")
         };
 
         var entite = vm.VersEntite();
 
         Assert.Equal("M-9", entite.RefMarche);
         Assert.Equal("DOS-2", entite.RefDossier);
-        Assert.Equal("STAT-3", entite.NumStatTitulaire);
+        Assert.Equal(3, entite.IdEntrepriseTitulaire);
         Assert.Equal(30, entite.DelaiExecutionJours);
     }
 
@@ -94,10 +94,10 @@ public class DialoguesMarcheTests
         {
             RefMarche = "M-1",
             ObjetMarche = "Objet",
-            TitulaireSelectionne = new OptionTitulaire(string.Empty, "(aucun)")
+            TitulaireSelectionne = new OptionTitulaire(0, "(aucun)")
         };
 
-        Assert.Null(vm.VersEntite().NumStatTitulaire);
+        Assert.Null(vm.VersEntite().IdEntrepriseTitulaire);
     }
 
     [Fact]
@@ -106,7 +106,7 @@ public class DialoguesMarcheTests
         var vm = new MarcheDialogViewModel(Dossiers(), Titulaires());
 
         Assert.NotNull(vm.TitulaireSelectionne);
-        Assert.Equal(string.Empty, vm.TitulaireSelectionne!.NumStat);
+        Assert.Equal(0, vm.TitulaireSelectionne!.IdEntreprise);
     }
 
     [Fact]
@@ -119,9 +119,9 @@ public class DialoguesMarcheTests
 
         // 1 entrée "(aucun)" + 1 titulaire du dossier DOS-2 (Gamma).
         Assert.Equal(2, vm.Titulaires.Count);
-        Assert.Contains(vm.Titulaires, t => t.NumStat == "STAT-3");
+        Assert.Contains(vm.Titulaires, t => t.IdEntreprise == 3);
         // Aucun titulaire n'est présélectionné.
-        Assert.Equal(string.Empty, vm.TitulaireSelectionne!.NumStat);
+        Assert.Equal(0, vm.TitulaireSelectionne!.IdEntreprise);
     }
 
     [Fact]

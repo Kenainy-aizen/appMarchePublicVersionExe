@@ -1,6 +1,7 @@
 using SIGMPOffline.Domain.Entities;
 using SIGMPOffline.Domain.Enums;
 using SIGMPOffline.Services.Dao;
+using SIGMPOffline.Services.Entreprises;
 using SIGMPOffline.Services.Marches;
 using SIGMPOffline.Services.Ppm;
 using SIGMPOffline.Services.Tests.Infrastructure;
@@ -23,6 +24,7 @@ public static class GraphSeeder
         var ppm = new PpmService(db.UnitOfWork);
         var dao = new DossierDaoService(db.UnitOfWork);
         var marches = new MarcheService(db.UnitOfWork);
+        var entreprises = new EntrepriseService(db.UnitOfWork);
 
         var numPpm = $"PPM-{refMarche}";
         var numDetail = $"D-{refMarche}";
@@ -54,26 +56,23 @@ public static class GraphSeeder
             MontantCaution = 100_000m
         });
 
-        var numStatTitulaire = $"STAT-{refMarche}";
-
-        var candidat = await dao.AjouterCandidatAsync(refDossier, new Candidat
+        var entreprise = await entreprises.AjouterAsync(new Entreprise
         {
-            NomEntreprise = "ACME BTP",
-            NumStat = numStatTitulaire,
-            NumNIF = "NIF-1",
-            MontantOffre = 900_000m
+            NumStat = $"STAT-{refMarche}",
+            NumNIF = $"NIF-{refMarche}",
+            RaisonSociale = "ACME BTP",
+            Telephone = "034 12 345 67",
+            Email = "contact@acme-btp.mg"
         });
+
+        var candidat = await dao.AjouterCandidatAsync(
+            refDossier, entreprise.IdEntreprise, 900_000m);
 
         await dao.DesignerRetenuAsync(refDossier, candidat.IdCandidat);
 
-        // L'acheteur titulaire : la clé étrangère du marché pointe sur son numéro de statistique.
-        await dao.AjouterAcheteurAsync(refDossier, new AcheteurDao
-        {
-            RaisonSociale = "ACME BTP",
-            NumStat = numStatTitulaire,
-            NumNIF = "NIF-1",
-            DateAchat = new DateTime(2026, 1, 5)
-        });
+        // L'acheteur titulaire et le candidat partagent la même entreprise du référentiel.
+        await dao.AjouterAcheteurAsync(
+            refDossier, entreprise.IdEntreprise, new DateTime(2026, 1, 5));
 
         await marches.CreerDepuisDossierAsync(new Marche
         {
@@ -82,7 +81,7 @@ public static class GraphSeeder
             ObjetMarche = "Réhabilitation route bitumée",
             MontantHT = 900_000m,
             DelaiExecutionJours = delaiJours,
-            NumStatTitulaire = numStatTitulaire
+            IdEntrepriseTitulaire = entreprise.IdEntreprise
         });
 
         return refMarche;

@@ -79,6 +79,163 @@ public class MigrationTests
     }
 
     [Fact]
+    public async Task Refactor_entreprise_preserve_et_fusionne_les_donnees_existantes()
+    {
+        var chemin = Path.Combine(Path.GetTempPath(), $"sigmp-entreprises-{Guid.NewGuid():N}.db");
+
+        try
+        {
+            await using var context = await CreerContexteAncienAsync(chemin);
+            var migrateur = context.GetService<IMigrator>();
+            await SemerAnciennesEntreprisesAsync(context);
+
+            await migrateur.MigrateAsync(null);
+
+            // Fusion sur UPPER(TRIM(NumStat)) : stat-001 et STAT-001 donnent une
+            // seule entreprise, avec les informations de l'acheteur DAO.
+            var entreprises = await context.Entreprises.AsNoTracking()
+                .OrderBy(e => e.NumStat)
+                .ToListAsync();
+            Assert.Equal(3, entreprises.Count);
+
+            var fusionnee = Assert.Single(entreprises, e => e.NumStat == "STAT-001");
+            Assert.Equal("NIF-ACHETEUR", fusionnee.NumNIF);
+            Assert.Equal("Acheteur Alpha", fusionnee.RaisonSociale);
+            Assert.Equal("Adresse A", fusionnee.Adresse);
+
+            // Aucune ligne perdue ; les clés étrangères sont renseignées.
+            var candidats = await context.Candidats.AsNoTracking().OrderBy(c => c.IdCandidat).ToListAsync();
+            var acheteurs = await context.AcheteursDao.AsNoTracking().OrderBy(a => a.IdAcheteur).ToListAsync();
+            Assert.Equal(2, candidats.Count);
+            Assert.Equal(2, acheteurs.Count);
+            Assert.Equal(fusionnee.IdEntreprise, candidats[0].IdEntreprise);
+            Assert.Equal(
+                entreprises.Single(e => e.NumStat == "STAT-002").IdEntreprise,
+                candidats[1].IdEntreprise);
+            Assert.Equal(fusionnee.IdEntreprise, acheteurs[0].IdEntreprise);
+            Assert.Equal(
+                entreprises.Single(e => e.NumStat == "STAT-003").IdEntreprise,
+                acheteurs[1].IdEntreprise);
+            Assert.Equal(fusionnee.IdEntreprise, acheteurs[0].IdEntreprise);
+
+            var marche = await context.Marches.AsNoTracking().SingleAsync();
+            Assert.Equal(fusionnee.IdEntreprise, marche.IdEntrepriseTitulaire);
+
+            // Les index d'unicité du nouveau modèle sont en place.
+            var index = await context.Database
+                .SqlQuery<string>($"SELECT name AS \"Value\" FROM sqlite_master WHERE type = 'index'")
+                .ToListAsync();
+            Assert.Contains("IX_Entreprise_NumStat", index);
+            Assert.Contains("IX_Candidat_RefDossier_IdEntreprise", index);
+            Assert.Contains("IX_AcheteurDAO_RefDossier_IdEntreprise", index);
+        }
+        finally
+        {
+            SqliteConnection.ClearAllPools();
+            if (File.Exists(chemin))
+            {
+                File.Delete(chemin);
+            }
+        }
+    }
+
+    [Fact]
+    public async Task Refactor_entreprise_Down_restaure_le_schema_et_les_donnees()
+    {
+        var chemin = Path.Combine(Path.GetTempPath(), $"sigmp-entreprises-down-{Guid.NewGuid():N}.db");
+
+        try
+        {
+            await using var context = await CreerContexteAncienAsync(chemin);
+            var migrateur = context.GetService<IMigrator>();
+            await SemerAnciennesEntreprisesAsync(context);
+
+            await migrateur.MigrateAsync(null);
+            await migrateur.MigrateAsync("20261202112529_SuppressionMontantTtc");
+
+            var colonnesCandidat = await context.Database
+                .SqlQuery<string>($"SELECT name AS \"Value\" FROM pragma_table_info('Candidat')")
+                .ToListAsync();
+            Assert.Contains("NumStat", colonnesCandidat);
+            Assert.Contains("NomEntreprise", colonnesCandidat);
+            Assert.DoesNotContain("IdEntreprise", colonnesCandidat);
+
+            var colonnesAcheteur = await context.Database
+                .SqlQuery<string>($"SELECT name AS \"Value\" FROM pragma_table_info('AcheteurDAO')")
+                .ToListAsync();
+            Assert.Contains("NumStat", colonnesAcheteur);
+            Assert.Contains("RaisonSociale", colonnesAcheteur);
+            Assert.DoesNotContain("IdEntreprise", colonnesAcheteur);
+
+            var statsAcheteurs = await context.Database
+                .SqlQuery<string>($"SELECT NumStat AS \"Value\" FROM AcheteurDAO ORDER BY IdAcheteur")
+                .ToListAsync();
+            Assert.Equal(["STAT-001", "STAT-003"], statsAcheteurs);
+
+            var statTitulaire = await context.Database
+                .SqlQuery<string>($"SELECT NumStatTitulaire AS \"Value\" FROM Marche WHERE RefMarche = 'M-001'")
+                .SingleAsync();
+            Assert.Equal("STAT-001", statTitulaire);
+
+            var tables = await context.Database
+                .SqlQuery<string>($"SELECT name AS \"Value\" FROM sqlite_master WHERE type = 'table'")
+                .ToListAsync();
+            Assert.DoesNotContain("Entreprise", tables);
+        }
+        finally
+        {
+            SqliteConnection.ClearAllPools();
+            if (File.Exists(chemin))
+            {
+                File.Delete(chemin);
+            }
+        }
+    }
+
+    private static async Task<AppDbContext> CreerContexteAncienAsync(string chemin)
+    {
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseSqlite($"Data Source={chemin}")
+            .Options;
+
+        var context = new AppDbContext(options, new ProvinceAccessor());
+        var migrateur = context.GetService<IMigrator>();
+        await migrateur.MigrateAsync("20261202112529_SuppressionMontantTtc");
+        return context;
+    }
+
+    private static async Task SemerAnciennesEntreprisesAsync(AppDbContext context)
+    {
+        await context.Database.ExecuteSqlRawAsync(
+            "INSERT INTO PPMEntete (NumPPM, AnneeExercice, AutoriteContractante, DateElaboration) " +
+            "VALUES ('PPM-1', 2026, 'PRMP Test', '2026-01-01')");
+        await context.Database.ExecuteSqlRawAsync(
+            "INSERT INTO PPMDetail (NumPPMDetail, NumPPMEntete, NatureMarche, ObjetProjet, MontantEstimatif, ModePassation) " +
+            "VALUES ('D-1', 'PPM-1', 'Travaux', 'Route', 100000, 'AppelOffresOuvert')");
+        await context.Database.ExecuteSqlRawAsync(
+            "INSERT INTO DossierDAO (RefDossier, NumPPMDetail, DateCreation, ObjetDossier, CoutCahierCharges, MontantCaution) " +
+            "VALUES ('DOS-1', 'D-1', '2026-01-01 00:00:00', 'DAO de test', 1000, 2000)");
+
+        await context.Database.ExecuteSqlRawAsync(
+            "INSERT INTO Candidat (IdCandidat, RefDossier, NumStat, NumNIF, NomEntreprise, MontantOffre, EstRetenu) " +
+            "VALUES (1, 'DOS-1', ' stat-001 ', 'NIF-CANDIDAT', 'Ancien Candidat', 900000, 1)");
+        await context.Database.ExecuteSqlRawAsync(
+            "INSERT INTO Candidat (IdCandidat, RefDossier, NumStat, NumNIF, NomEntreprise, MontantOffre, EstRetenu) " +
+            "VALUES (2, 'DOS-1', 'STAT-002', 'NIF-002', 'Candidat Seul', 800000, 0)");
+
+        await context.Database.ExecuteSqlRawAsync(
+            "INSERT INTO AcheteurDAO (IdAcheteur, RefDossier, NumStat, NumNIF, RaisonSociale, Adresse, DateAchat) " +
+            "VALUES (1, 'DOS-1', 'STAT-001', 'NIF-ACHETEUR', 'Acheteur Alpha', 'Adresse A', '2026-01-05 00:00:00')");
+        await context.Database.ExecuteSqlRawAsync(
+            "INSERT INTO AcheteurDAO (IdAcheteur, RefDossier, NumStat, NumNIF, RaisonSociale, Adresse, DateAchat) " +
+            "VALUES (2, 'DOS-1', 'STAT-003', 'NIF-003', 'Acheteur Beta', NULL, '2026-01-06 00:00:00')");
+
+        await context.Database.ExecuteSqlRawAsync(
+            "INSERT INTO Marche (RefMarche, RefDossier, NumStatTitulaire, ObjetMarche, MontantHT, DelaiExecutionJours, StatutExecution) " +
+            "VALUES ('M-001', 'DOS-1', 'STAT-001', 'Marché de test', 900000, 30, 'NonDemarre')");
+    }
+
+    [Fact]
     public async Task Migration_des_comptes_preserve_le_compte_prmp_et_les_visiteurs_existants()
     {
         var chemin = Path.Combine(Path.GetTempPath(), $"sigmp-comptes-{Guid.NewGuid():N}.db");

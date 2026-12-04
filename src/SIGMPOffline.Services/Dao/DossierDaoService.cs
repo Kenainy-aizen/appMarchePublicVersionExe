@@ -72,21 +72,28 @@ public class DossierDaoService : IDossierDaoService
     /// <inheritdoc />
     public async Task<AcheteurDao> AjouterAcheteurAsync(
         string refDossier,
-        AcheteurDao acheteur,
+        int idEntreprise,
+        DateTime dateAchat,
         CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(acheteur);
-
-        var dossier = await _dossiers.GetByIdAsync(refDossier, cancellationToken)
+        var dossier = await _dossiers.GetFullAsync(refDossier, cancellationToken)
             ?? throw new EntityNotFoundException(nameof(DossierDao), refDossier);
 
-        if (string.IsNullOrWhiteSpace(acheteur.RaisonSociale))
+        await VerifierEntrepriseAsync(idEntreprise, cancellationToken);
+
+        if (dossier.Acheteurs.Any(acheteur => acheteur.IdEntreprise == idEntreprise))
         {
-            throw new DomainException("La raison sociale de l'acheteur est obligatoire.");
+            throw new DomainException(
+                "Cette entreprise est déjà enregistrée comme acheteuse pour ce dossier.");
         }
 
-        acheteur.RefDossier = refDossier;
-        acheteur.DateAchat = acheteur.DateAchat == default ? DateTime.Now : acheteur.DateAchat;
+        var acheteur = new AcheteurDao
+        {
+            RefDossier = refDossier,
+            IdEntreprise = idEntreprise,
+            DateAchat = dateAchat == default ? DateTime.Now : dateAchat
+        };
+
         dossier.Acheteurs.Add(acheteur);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -96,20 +103,43 @@ public class DossierDaoService : IDossierDaoService
     /// <inheritdoc />
     public async Task<Candidat> AjouterCandidatAsync(
         string refDossier,
-        Candidat candidat,
+        int idEntreprise,
+        decimal montantOffre,
+        bool estRetenu = false,
         CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(candidat);
-
         var dossier = await _dossiers.GetWithCandidatsAsync(refDossier, cancellationToken)
             ?? throw new EntityNotFoundException(nameof(DossierDao), refDossier);
 
-        if (string.IsNullOrWhiteSpace(candidat.NomEntreprise))
+        await VerifierEntrepriseAsync(idEntreprise, cancellationToken);
+
+        if (dossier.Candidats.Any(candidat => candidat.IdEntreprise == idEntreprise))
         {
-            throw new DomainException("Le nom de l'entreprise candidate est obligatoire.");
+            throw new DomainException(
+                "Cette entreprise est déjà enregistrée comme candidate pour ce dossier.");
         }
 
-        candidat.RefDossier = refDossier;
+        if (montantOffre < 0)
+        {
+            throw new DomainException("Le montant de l'offre ne peut pas être négatif.");
+        }
+
+        if (estRetenu)
+        {
+            foreach (var existant in dossier.Candidats)
+            {
+                existant.EstRetenu = false;
+            }
+        }
+
+        var candidat = new Candidat
+        {
+            RefDossier = refDossier,
+            IdEntreprise = idEntreprise,
+            MontantOffre = montantOffre,
+            EstRetenu = estRetenu
+        };
+
         dossier.Candidats.Add(candidat);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -190,15 +220,31 @@ public class DossierDaoService : IDossierDaoService
         var existant = dossier.Candidats.FirstOrDefault(c => c.IdCandidat == candidat.IdCandidat)
             ?? throw new EntityNotFoundException(nameof(Candidat), candidat.IdCandidat);
 
-        if (string.IsNullOrWhiteSpace(candidat.NomEntreprise))
+        await VerifierEntrepriseAsync(candidat.IdEntreprise, cancellationToken);
+
+        if (dossier.Candidats.Any(c => c.IdCandidat != candidat.IdCandidat
+            && c.IdEntreprise == candidat.IdEntreprise))
         {
-            throw new DomainException("Le nom de l'entreprise candidate est obligatoire.");
+            throw new DomainException(
+                "Cette entreprise est déjà enregistrée comme candidate pour ce dossier.");
         }
 
-        existant.NomEntreprise = candidat.NomEntreprise;
-        existant.NumStat = candidat.NumStat;
-        existant.NumNIF = candidat.NumNIF;
+        if (candidat.MontantOffre < 0)
+        {
+            throw new DomainException("Le montant de l'offre ne peut pas être négatif.");
+        }
+
+        if (candidat.EstRetenu && !existant.EstRetenu)
+        {
+            foreach (var autre in dossier.Candidats)
+            {
+                autre.EstRetenu = false;
+            }
+        }
+
+        existant.IdEntreprise = candidat.IdEntreprise;
         existant.MontantOffre = candidat.MontantOffre;
+        existant.EstRetenu = candidat.EstRetenu;
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
     }
@@ -233,22 +279,25 @@ public class DossierDaoService : IDossierDaoService
         var existant = dossier.Acheteurs.FirstOrDefault(a => a.IdAcheteur == acheteur.IdAcheteur)
             ?? throw new EntityNotFoundException(nameof(AcheteurDao), acheteur.IdAcheteur);
 
-        if (string.IsNullOrWhiteSpace(acheteur.RaisonSociale))
-        {
-            throw new DomainException("La raison sociale de l'acheteur est obligatoire.");
-        }
+        await VerifierEntrepriseAsync(acheteur.IdEntreprise, cancellationToken);
 
-        if (!string.Equals(existant.NumStat, acheteur.NumStat, StringComparison.Ordinal))
+        if (dossier.Acheteurs.Any(a => a.IdAcheteur != acheteur.IdAcheteur
+            && a.IdEntreprise == acheteur.IdEntreprise))
         {
             throw new DomainException(
-                "Le numéro statistique (NumStat) d'un acheteur ne peut pas être modifié : "
-                + "il identifie l'acheteur, référencé par le titulaire du marché (Marche.NumStatTitulaire).");
+                "Cette entreprise est déjà enregistrée comme acheteuse pour ce dossier.");
         }
 
-        existant.RaisonSociale = acheteur.RaisonSociale;
-        existant.NumNIF = acheteur.NumNIF;
-        existant.Adresse = acheteur.Adresse;
-        existant.DateAchat = acheteur.DateAchat;
+        if (existant.IdEntreprise != acheteur.IdEntreprise
+            && dossier.Marche?.IdEntrepriseTitulaire == existant.IdEntreprise)
+        {
+            throw new DomainException(
+                "Impossible de changer l'entreprise de cet acheteur : elle est titulaire "
+                + "du marché de ce dossier. Modifiez d'abord le titulaire du marché.");
+        }
+
+        existant.IdEntreprise = acheteur.IdEntreprise;
+        existant.DateAchat = acheteur.DateAchat == default ? existant.DateAchat : acheteur.DateAchat;
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
     }
@@ -265,7 +314,23 @@ public class DossierDaoService : IDossierDaoService
         var existant = dossier.Acheteurs.FirstOrDefault(a => a.IdAcheteur == idAcheteur)
             ?? throw new EntityNotFoundException(nameof(AcheteurDao), idAcheteur);
 
+        if (dossier.Marche?.IdEntrepriseTitulaire == existant.IdEntreprise)
+        {
+            throw new DomainException(
+                "Impossible de supprimer cet acheteur : son entreprise est titulaire "
+                + "du marché de ce dossier. Modifiez d'abord le titulaire du marché.");
+        }
+
         dossier.Acheteurs.Remove(existant);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>Vérifie que l'entreprise référencée existe bien.</summary>
+    private async Task VerifierEntrepriseAsync(int idEntreprise, CancellationToken cancellationToken)
+    {
+        if (await _unitOfWork.Entreprises.GetByIdAsync(idEntreprise, cancellationToken) is null)
+        {
+            throw new EntityNotFoundException(nameof(Entreprise), idEntreprise);
+        }
     }
 }

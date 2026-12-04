@@ -40,6 +40,9 @@ public class AppDbContext : DbContext
     /// <summary>Dossiers d'appel d'offres.</summary>
     public DbSet<DossierDao> DossiersDao => Set<DossierDao>();
 
+    /// <summary>Référentiel unique des entreprises.</summary>
+    public DbSet<Entreprise> Entreprises => Set<Entreprise>();
+
     /// <summary>Acheteurs des dossiers DAO.</summary>
     public DbSet<AcheteurDao> AcheteursDao => Set<AcheteurDao>();
 

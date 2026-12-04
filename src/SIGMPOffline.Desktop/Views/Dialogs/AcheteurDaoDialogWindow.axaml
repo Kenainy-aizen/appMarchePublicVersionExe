@@ -1,38 +1,63 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:dlg="using:SIGMPOffline.Desktop.ViewModels.Dialogs"
+        xmlns:ent="using:SIGMPOffline.Domain.Entities"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="520" d:DesignHeight="340"
+        mc:Ignorable="d" d:DesignWidth="560" d:DesignHeight="500"
         x:Class="SIGMPOffline.Desktop.Views.Dialogs.AcheteurDaoDialogWindow"
         x:DataType="dlg:AcheteurDaoDialogViewModel"
         Title="{Binding Titre}"
-        Width="520" SizeToContent="Height"
+        Width="560" SizeToContent="Height"
         CanResize="False" ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner">
 
     <StackPanel Margin="22" Spacing="16">
         <TextBlock Classes="dialog-title" Text="{Binding Titre}" />
 
-        <Grid ColumnDefinitions="180,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto"
+        <StackPanel Spacing="6">
+            <TextBlock Classes="field-label">Entreprise acheteuse <Run Foreground="{DynamicResource DangerBrush}">*</Run></TextBlock>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBox Text="{Binding RechercheEntreprise}"
+                         PlaceholderText="Rechercher par nom, STAT, NIF, email ou téléphone" />
+                <Button Grid.Column="1"
+                        Content="Nouvelle entreprise…"
+                        Command="{Binding NouvelleEntrepriseCommand}"
+                        IsVisible="{Binding PeutCreerEntreprise}" />
+            </Grid>
+            <ComboBox ItemsSource="{Binding EntreprisesFiltrees}"
+                      SelectedItem="{Binding EntrepriseSelectionnee}"
+                      HorizontalAlignment="Stretch"
+                      PlaceholderText="Sélectionnez une entreprise">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="ent:Entreprise">
+                        <StackPanel Spacing="1">
+                            <TextBlock Text="{Binding RaisonSociale}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding LibelleSelection}" Classes="muted" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+        </StackPanel>
+
+        <Border Classes="card">
+            <Grid ColumnDefinitions="150,*" RowDefinitions="Auto,Auto,Auto,Auto"
+                  RowSpacing="6" ColumnSpacing="12">
+                <TextBlock Grid.Row="0" Grid.Column="0" Classes="muted" Text="N° statistique" />
+                <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding NumStatAffiche}" />
+                <TextBlock Grid.Row="1" Grid.Column="0" Classes="muted" Text="N° NIF" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding NumNifAffiche}" />
+                <TextBlock Grid.Row="2" Grid.Column="0" Classes="muted" Text="Téléphone" />
+                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding TelephoneAffiche}" />
+                <TextBlock Grid.Row="3" Grid.Column="0" Classes="muted" Text="Email" />
+                <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding EmailAffiche}" />
+            </Grid>
+        </Border>
+
+        <Grid ColumnDefinitions="180,*" RowDefinitions="Auto"
               RowSpacing="12" ColumnSpacing="12">
-            <TextBlock Classes="field-label" Grid.Row="0" Grid.Column="0">Raison sociale <Run Foreground="{DynamicResource DangerBrush}">*</Run></TextBlock>
-            <TextBox Grid.Row="0" Grid.Column="1"
-                     Text="{Binding RaisonSociale}"
-                     PlaceholderText="ex. Établissement BTP" />
-
-            <TextBlock Classes="field-label" Grid.Row="1" Grid.Column="0">N° statistique</TextBlock>
-            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding NumStat}"
-                     IsEnabled="{Binding NumStatModifiable}" />
-
-            <TextBlock Classes="field-label" Grid.Row="2" Grid.Column="0">N° NIF</TextBlock>
-            <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding NumNIF}" />
-
-            <TextBlock Classes="field-label" Grid.Row="3" Grid.Column="0">Adresse</TextBlock>
-            <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Adresse}" />
-
-            <TextBlock Classes="field-label" Grid.Row="4" Grid.Column="0">Date d'achat</TextBlock>
-            <DatePicker Grid.Row="4" Grid.Column="1" SelectedDate="{Binding DateAchat}"
+            <TextBlock Classes="field-label" Grid.Row="0" Grid.Column="0">Date d'achat</TextBlock>
+            <DatePicker Grid.Row="0" Grid.Column="1" SelectedDate="{Binding DateAchat}"
                         HorizontalAlignment="Stretch" />
         </Grid>
 

@@ -25,10 +25,10 @@ public class MarcheConfiguration : IEntityTypeConfiguration<Marche>
             .HasMaxLength(40)
             .IsRequired();
 
-        builder.Property(x => x.NumStatTitulaire).HasMaxLength(50);
+        builder.Property(x => x.IdEntrepriseTitulaire);
 
         builder.HasIndex(x => x.RefDossier);
-        builder.HasIndex(x => x.NumStatTitulaire);
+        builder.HasIndex(x => x.IdEntrepriseTitulaire);
         builder.HasIndex(x => x.StatutExecution);
         builder.HasIndex(x => x.IdProvince);
 
@@ -38,11 +38,10 @@ public class MarcheConfiguration : IEntityTypeConfiguration<Marche>
             .HasForeignKey(x => x.IdProvince)
             .OnDelete(DeleteBehavior.SetNull);
 
-        // Titulaire : acheteur identifié par son numéro de statistique (relation optionnelle).
+        // Titulaire : entreprise du référentiel (relation optionnelle).
         builder.HasOne(x => x.Titulaire)
-            .WithMany()
-            .HasPrincipalKey(x => x.NumStat)
-            .HasForeignKey(x => x.NumStatTitulaire)
+            .WithMany(x => x.MarchesTitulaire)
+            .HasForeignKey(x => x.IdEntrepriseTitulaire)
             .OnDelete(DeleteBehavior.SetNull);
 
         builder.HasMany(x => x.Elements)

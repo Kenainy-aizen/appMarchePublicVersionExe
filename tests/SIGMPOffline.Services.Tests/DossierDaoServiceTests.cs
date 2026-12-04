@@ -2,6 +2,8 @@ using SIGMPOffline.Domain.Common;
 using SIGMPOffline.Domain.Entities;
 using SIGMPOffline.Domain.Enums;
 using SIGMPOffline.Services.Dao;
+using SIGMPOffline.Services.Entreprises;
+using SIGMPOffline.Services.Marches;
 using SIGMPOffline.Services.Ppm;
 using SIGMPOffline.Services.Tests.Infrastructure;
 
@@ -46,6 +48,17 @@ public class DossierDaoServiceTests
         MontantCaution = 50_000m
     };
 
+    private static async Task<Entreprise> NouvelleEntrepriseAsync(
+        TestDatabase db,
+        string numStat,
+        string raisonSociale = "ACME")
+        => await new EntrepriseService(db.UnitOfWork).AjouterAsync(new Entreprise
+        {
+            NumStat = numStat,
+            NumNIF = $"NIF-{numStat}",
+            RaisonSociale = raisonSociale
+        });
+
     [Fact]
     public async Task CreerAsync_persiste_le_dossier()
     {
@@ -68,8 +81,9 @@ public class DossierDaoServiceTests
         var numDetail = await SeedLignePpmAsync(db);
         var service = new DossierDaoService(db.UnitOfWork);
         await service.CreerAsync(NouveauDossier(numDetail));
-        await service.AjouterCandidatAsync("DOS-001", new Candidat { NomEntreprise = "ACME", MontantOffre = 1_000m });
-        await service.AjouterAcheteurAsync("DOS-001", new AcheteurDao { RaisonSociale = "Fournisseur", NumStat = "S1" });
+        var entreprise = await NouvelleEntrepriseAsync(db, "S1", "Fournisseur");
+        await service.AjouterCandidatAsync("DOS-001", entreprise.IdEntreprise, 1_000m);
+        await service.AjouterAcheteurAsync("DOS-001", entreprise.IdEntreprise, new DateTime(2026, 1, 5));
 
         var liste = await service.ListerAvecDetailsAsync();
 
@@ -77,6 +91,8 @@ public class DossierDaoServiceTests
         Assert.Equal("Objet de test", dossier.PpmDetail?.ObjetProjet);
         Assert.Single(dossier.Candidats);
         Assert.Single(dossier.Acheteurs);
+        Assert.Equal("Fournisseur", dossier.Candidats.Single().Entreprise?.RaisonSociale);
+        Assert.Equal("Fournisseur", dossier.Acheteurs.Single().Entreprise?.RaisonSociale);
     }
 
     [Fact]
@@ -156,30 +172,79 @@ public class DossierDaoServiceTests
     }
 
     [Fact]
-    public async Task ModifierCandidatAsync_met_a_jour_l_offre()
+    public async Task AjouterCandidatAsync_refuse_une_entreprise_deja_candidate()
+    {
+        await using var db = await TestDatabase.CreateAsync();
+        var numDetail = await SeedLignePpmAsync(db);
+        var service = new DossierDaoService(db.UnitOfWork);
+        await service.CreerAsync(NouveauDossier(numDetail));
+        var entreprise = await NouvelleEntrepriseAsync(db, "S1");
+
+        await service.AjouterCandidatAsync("DOS-001", entreprise.IdEntreprise, 100m);
+
+        await Assert.ThrowsAsync<DomainException>(() =>
+            service.AjouterCandidatAsync("DOS-001", entreprise.IdEntreprise, 200m));
+    }
+
+    [Fact]
+    public async Task AjouterCandidatAsync_refuse_une_entreprise_inconnue()
     {
         await using var db = await TestDatabase.CreateAsync();
         var numDetail = await SeedLignePpmAsync(db);
         var service = new DossierDaoService(db.UnitOfWork);
         await service.CreerAsync(NouveauDossier(numDetail));
 
-        var candidat = await service.AjouterCandidatAsync("DOS-001", new Candidat
-        {
-            NomEntreprise = "ACME",
-            MontantOffre = 100m
-        });
+        await Assert.ThrowsAsync<EntityNotFoundException>(() =>
+            service.AjouterCandidatAsync("DOS-001", 999, 100m));
+    }
+
+    [Fact]
+    public async Task ModifierCandidatAsync_met_a_jour_l_offre_et_l_entreprise()
+    {
+        await using var db = await TestDatabase.CreateAsync();
+        var numDetail = await SeedLignePpmAsync(db);
+        var service = new DossierDaoService(db.UnitOfWork);
+        var premiere = await NouvelleEntrepriseAsync(db, "S1", "ACME");
+        var seconde = await NouvelleEntrepriseAsync(db, "S2", "ACME SARL");
+        await service.CreerAsync(NouveauDossier(numDetail));
+
+        var candidat = await service.AjouterCandidatAsync("DOS-001", premiere.IdEntreprise, 100m);
 
         await service.ModifierCandidatAsync("DOS-001", new Candidat
         {
             IdCandidat = candidat.IdCandidat,
-            NomEntreprise = "ACME SARL",
+            IdEntreprise = seconde.IdEntreprise,
             MontantOffre = 250m
         });
 
         var dossier = await service.ObtenirAsync("DOS-001");
         var relu = Assert.Single(dossier.Candidats);
-        Assert.Equal("ACME SARL", relu.NomEntreprise);
+        Assert.Equal(seconde.IdEntreprise, relu.IdEntreprise);
+        Assert.Equal("ACME SARL", relu.Entreprise?.RaisonSociale);
         Assert.Equal(250m, relu.MontantOffre);
+    }
+
+    [Fact]
+    public async Task ModifierCandidatAsync_refuse_une_entreprise_deja_candidate()
+    {
+        await using var db = await TestDatabase.CreateAsync();
+        var numDetail = await SeedLignePpmAsync(db);
+        var service = new DossierDaoService(db.UnitOfWork);
+        var premiere = await NouvelleEntrepriseAsync(db, "S1");
+        var seconde = await NouvelleEntrepriseAsync(db, "S2");
+        await service.CreerAsync(NouveauDossier(numDetail));
+
+        var a = await service.AjouterCandidatAsync("DOS-001", premiere.IdEntreprise, 100m);
+        await service.AjouterCandidatAsync("DOS-001", seconde.IdEntreprise, 200m);
+
+        await Assert.ThrowsAsync<DomainException>(() => service.ModifierCandidatAsync(
+            "DOS-001",
+            new Candidat
+            {
+                IdCandidat = a.IdCandidat,
+                IdEntreprise = seconde.IdEntreprise,
+                MontantOffre = 300m
+            }));
     }
 
     [Fact]
@@ -188,8 +253,10 @@ public class DossierDaoServiceTests
         await using var db = await TestDatabase.CreateAsync();
         var numDetail = await SeedLignePpmAsync(db);
         var service = new DossierDaoService(db.UnitOfWork);
+        var entreprise = await NouvelleEntrepriseAsync(db, "S1");
         await service.CreerAsync(NouveauDossier(numDetail));
-        var candidat = await service.AjouterCandidatAsync("DOS-001", new Candidat { NomEntreprise = "ACME" });
+        var candidat = await service.AjouterCandidatAsync(
+            "DOS-001", entreprise.IdEntreprise, 1_000m);
 
         await service.SupprimerCandidatAsync("DOS-001", candidat.IdCandidat);
 
@@ -203,10 +270,12 @@ public class DossierDaoServiceTests
         await using var db = await TestDatabase.CreateAsync();
         var numDetail = await SeedLignePpmAsync(db);
         var service = new DossierDaoService(db.UnitOfWork);
+        var entrepriseA = await NouvelleEntrepriseAsync(db, "S1", "A");
+        var entrepriseB = await NouvelleEntrepriseAsync(db, "S2", "B");
         await service.CreerAsync(NouveauDossier(numDetail));
 
-        var a = await service.AjouterCandidatAsync("DOS-001", new Candidat { NomEntreprise = "A" });
-        var b = await service.AjouterCandidatAsync("DOS-001", new Candidat { NomEntreprise = "B" });
+        var a = await service.AjouterCandidatAsync("DOS-001", entrepriseA.IdEntreprise, 100m);
+        var b = await service.AjouterCandidatAsync("DOS-001", entrepriseB.IdEntreprise, 200m);
 
         await service.DesignerRetenuAsync("DOS-001", a.IdCandidat);
         await service.DesignerRetenuAsync("DOS-001", b.IdCandidat);
@@ -217,57 +286,46 @@ public class DossierDaoServiceTests
     }
 
     [Fact]
-    public async Task ModifierAcheteurAsync_met_a_jour_la_raison_sociale()
+    public async Task AjouterAcheteurAsync_refuse_une_entreprise_deja_acheteuse()
     {
         await using var db = await TestDatabase.CreateAsync();
         var numDetail = await SeedLignePpmAsync(db);
         var service = new DossierDaoService(db.UnitOfWork);
+        var entreprise = await NouvelleEntrepriseAsync(db, "S1");
         await service.CreerAsync(NouveauDossier(numDetail));
 
-        var acheteur = await service.AjouterAcheteurAsync("DOS-001", new AcheteurDao
-        {
-            RaisonSociale = "Fournisseur X",
-            NumStat = "S1"
-        });
+        await service.AjouterAcheteurAsync(
+            "DOS-001", entreprise.IdEntreprise, new DateTime(2026, 1, 5));
+
+        await Assert.ThrowsAsync<DomainException>(() => service.AjouterAcheteurAsync(
+            "DOS-001", entreprise.IdEntreprise, new DateTime(2026, 1, 6)));
+    }
+
+    [Fact]
+    public async Task ModifierAcheteurAsync_change_l_entreprise_et_la_date()
+    {
+        await using var db = await TestDatabase.CreateAsync();
+        var numDetail = await SeedLignePpmAsync(db);
+        var service = new DossierDaoService(db.UnitOfWork);
+        var premiere = await NouvelleEntrepriseAsync(db, "S1", "Fournisseur X");
+        var seconde = await NouvelleEntrepriseAsync(db, "S2", "Fournisseur Y");
+        await service.CreerAsync(NouveauDossier(numDetail));
+
+        var acheteur = await service.AjouterAcheteurAsync(
+            "DOS-001", premiere.IdEntreprise, new DateTime(2026, 1, 5));
 
         await service.ModifierAcheteurAsync("DOS-001", new AcheteurDao
         {
             IdAcheteur = acheteur.IdAcheteur,
-            RaisonSociale = "Fournisseur Y",
-            NumStat = "S1",
-            DateAchat = acheteur.DateAchat
+            IdEntreprise = seconde.IdEntreprise,
+            DateAchat = new DateTime(2026, 1, 8)
         });
 
         var dossier = await service.ObtenirAsync("DOS-001");
         var relu = Assert.Single(dossier.Acheteurs);
-        Assert.Equal("Fournisseur Y", relu.RaisonSociale);
-        Assert.Equal("S1", relu.NumStat);
-    }
-
-    [Fact]
-    public async Task ModifierAcheteurAsync_refuse_le_changement_de_num_stat()
-    {
-        await using var db = await TestDatabase.CreateAsync();
-        var numDetail = await SeedLignePpmAsync(db);
-        var service = new DossierDaoService(db.UnitOfWork);
-        await service.CreerAsync(NouveauDossier(numDetail));
-
-        var acheteur = await service.AjouterAcheteurAsync("DOS-001", new AcheteurDao
-        {
-            RaisonSociale = "Fournisseur X",
-            NumStat = "S1"
-        });
-
-        // NumStat est la cible de la clé étrangère Marche.NumStatTitulaire : il est immuable.
-        await Assert.ThrowsAsync<DomainException>(() => service.ModifierAcheteurAsync(
-            "DOS-001",
-            new AcheteurDao
-            {
-                IdAcheteur = acheteur.IdAcheteur,
-                RaisonSociale = "Fournisseur Y",
-                NumStat = "S2",
-                DateAchat = acheteur.DateAchat
-            }));
+        Assert.Equal(seconde.IdEntreprise, relu.IdEntreprise);
+        Assert.Equal("Fournisseur Y", relu.Entreprise?.RaisonSociale);
+        Assert.Equal(new DateTime(2026, 1, 8), relu.DateAchat);
     }
 
     [Fact]
@@ -276,12 +334,42 @@ public class DossierDaoServiceTests
         await using var db = await TestDatabase.CreateAsync();
         var numDetail = await SeedLignePpmAsync(db);
         var service = new DossierDaoService(db.UnitOfWork);
+        var entreprise = await NouvelleEntrepriseAsync(db, "S1");
         await service.CreerAsync(NouveauDossier(numDetail));
-        var acheteur = await service.AjouterAcheteurAsync("DOS-001", new AcheteurDao { RaisonSociale = "X" });
+        var acheteur = await service.AjouterAcheteurAsync(
+            "DOS-001", entreprise.IdEntreprise, new DateTime(2026, 1, 5));
 
         await service.SupprimerAcheteurAsync("DOS-001", acheteur.IdAcheteur);
 
         var dossier = await service.ObtenirAsync("DOS-001");
         Assert.Empty(dossier.Acheteurs);
+    }
+
+    [Fact]
+    public async Task SupprimerAcheteurAsync_refuse_le_titulaire_du_marche()
+    {
+        await using var db = await TestDatabase.CreateAsync();
+        var numDetail = await SeedLignePpmAsync(db);
+        var service = new DossierDaoService(db.UnitOfWork);
+        var entreprise = await NouvelleEntrepriseAsync(db, "S1");
+        await service.CreerAsync(NouveauDossier(numDetail));
+        var acheteur = await service.AjouterAcheteurAsync(
+            "DOS-001", entreprise.IdEntreprise, new DateTime(2026, 1, 5));
+
+        await new MarcheService(db.UnitOfWork).CreerDepuisDossierAsync(new Marche
+        {
+            RefMarche = "M-DOS-001",
+            RefDossier = "DOS-001",
+            IdEntrepriseTitulaire = entreprise.IdEntreprise,
+            ObjetMarche = "Marché de test",
+            MontantHT = 1_000_000m,
+            DelaiExecutionJours = 30
+        });
+
+        var exception = await Assert.ThrowsAsync<DomainException>(
+            () => service.SupprimerAcheteurAsync("DOS-001", acheteur.IdAcheteur));
+
+        Assert.Contains("titulaire", exception.Message);
+        Assert.Single((await service.ObtenirAsync("DOS-001")).Acheteurs);
     }
 }

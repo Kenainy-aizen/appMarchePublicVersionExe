@@ -51,6 +51,8 @@ public class MarcheService : IMarcheService
             marche.StatutExecution = StatutExecution.NonDemarre;
         }
 
+        ValiderTitulaire(dossier, marche.IdEntrepriseTitulaire);
+
         await _marches.AddAsync(marche, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return marche;
@@ -140,12 +142,17 @@ public class MarcheService : IMarcheService
         var existant = await _marches.GetWithExecutionAsync(marche.RefMarche, cancellationToken)
             ?? throw new EntityNotFoundException(nameof(Marche), marche.RefMarche);
 
+        var dossier = await _dossiers.GetFullAsync(existant.RefDossier, cancellationToken)
+            ?? throw new EntityNotFoundException(nameof(DossierDao), existant.RefDossier);
+
+        ValiderTitulaire(dossier, marche.IdEntrepriseTitulaire);
+
         // Copie sur l'instance suivie par EF pour éviter les conflits de tracking
         // (l'entité transmise par l'IHM provient d'une liste non suivie).
         existant.ObjetMarche = marche.ObjetMarche;
         existant.MontantHT = marche.MontantHT;
         existant.DelaiExecutionJours = marche.DelaiExecutionJours;
-        existant.NumStatTitulaire = marche.NumStatTitulaire;
+        existant.IdEntrepriseTitulaire = marche.IdEntrepriseTitulaire;
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
     }
@@ -206,6 +213,25 @@ public class MarcheService : IMarcheService
 
         marche.Elements.Remove(existant);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Le titulaire, lorsqu'il est renseigné, doit être l'une des entreprises
+    /// ayant acheté le cahier des charges du dossier du marché.
+    /// </summary>
+    private static void ValiderTitulaire(DossierDao dossier, int? idEntrepriseTitulaire)
+    {
+        if (idEntrepriseTitulaire is not int idEntreprise)
+        {
+            return;
+        }
+
+        if (!dossier.Acheteurs.Any(acheteur => acheteur.IdEntreprise == idEntreprise))
+        {
+            throw new DomainException(
+                "Le titulaire du marché doit être l'une des entreprises acheteuses "
+                + $"du dossier « {dossier.RefDossier} ».");
+        }
     }
 
     private static string GenererCodeElement(Marche marche)

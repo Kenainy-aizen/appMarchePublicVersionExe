@@ -24,7 +24,7 @@ SIGMPOffline.slnx
 ├── src/
 │   ├── SIGMPOffline.Domain/       # Entités, enums (aucune dépendance)
 │   ├── SIGMPOffline.Data/         # EF Core : AppDbContext, configs, repositories, migrations
-│   ├── SIGMPOffline.Services/     # Logique métier (modules PPM, DAO, Marché, Suivi, Dashboard, Backup)
+│   ├── SIGMPOffline.Services/     # Logique métier (modules PPM, Entreprises, DAO, Marché, Suivi, Dashboard, Backup)
 │   └── SIGMPOffline.Desktop/      # Avalonia : Views + ViewModels + DI
 ├── installer/                     # Script NSIS, icône et notice de distribution
 ├── scripts/                       # Publication Windows (exe, zip, installateur)
@@ -55,10 +55,11 @@ Fenêtre unique avec **menu latéral**, une page par module :
 
 1. **Tableau de bord** — KPI, filtres, alertes cliquables et synthèse visuelle des marchés. Il affiche aussi la consommation budgétaire (histogramme vertical par trimestre ou barres par service bénéficiaire, prévisionnel du PPM contre engagé), un anneau de ventilation par nature de marché, un anneau de répartition par statut, des colonnes d'échéances, les alertes de plafonnement des avenants (jauges verte / orange / rouge) (orange à 80 % du seuil, rouge au seuil ; seuils dans `SeuilsAvenants.cs`) et exporte une synthèse imprimable en PDF ou en Excel pour la CRM.
 2. **Plan de Passation (PPM)** — liste des plans, ouverture du détail, lignes de passation et mise à jour de l'en-tête. Le détail d'un plan s'exporte en PDF (A4 paysage, au format du document officiel : en-tête, lignes avec bénéficiaires, zone de signature de la PRMP).
-3. **DAO & Attribution** — liste des dossiers avec compteurs, ouverture du détail, candidats et acheteurs DAO numérotés.
-4. **Marchés** — liste des marchés avec compteurs, ouverture du détail et éléments du bordereau. Les unités se choisissent dans une liste, le bordereau s'exporte en Excel et les lignes peuvent être importées depuis un classeur XLSX (premier onglet : Libellé, Prix unitaire, Quantité, Unité) avec aperçu et validation. Modèle : [Bordereau-Marche-Exemple.xlsx](docs/exemples/Bordereau-Marche-Exemple.xlsx).
-5. **Suivi d'exécution** — liste des marchés suivis, ouverture du détail, OS, TEF, avenants, réceptions et clôture.
-6. **Sauvegarde (administrateur PRMP)** — export/restauration du fichier SQLite (clé USB).
+3. **Entreprises** — référentiel unique partagé par les provinces : recherche par raison sociale, STAT, NIF, email ou téléphone ; création, modification et suppression contrôlée par les usages.
+4. **DAO & Attribution** — liste des dossiers avec compteurs, ouverture du détail, candidats et acheteurs DAO numérotés. Les entreprises sont choisies dans le référentiel et peuvent y être créées sans quitter la saisie ; les coordonnées (téléphone, email) sont affichées en lecture seule.
+5. **Marchés** — liste des marchés avec compteurs, ouverture du détail et éléments du bordereau. Les unités se choisissent dans une liste, le bordereau s'exporte en Excel et les lignes peuvent être importées depuis un classeur XLSX (premier onglet : Libellé, Prix unitaire, Quantité, Unité) avec aperçu et validation. Modèle : [Bordereau-Marche-Exemple.xlsx](docs/exemples/Bordereau-Marche-Exemple.xlsx).
+6. **Suivi d'exécution** — liste des marchés suivis, ouverture du détail, OS, TEF, avenants, réceptions et clôture.
+7. **Sauvegarde (administrateur PRMP)** — export/restauration du fichier SQLite (clé USB).
 
 ### Mode lecture seule
 
@@ -190,19 +191,27 @@ dotnet ef database update --project src/SIGMPOffline.Data --startup-project src/
    automatiquement le numéro de mise à jour ; la suppression est refusée si un
    dossier DAO utilise la ligne ou le plan.
    *CRUD complet (fenêtres modales).*
-2. **DAO & Attribution** — dossiers rattachés aux lignes PPM, candidats et acheteurs.
+2. **Entreprises** — référentiel unique commun aux candidats, acheteurs DAO et
+   titulaires de marchés, partagé entre les provinces. Recherche par raison sociale,
+   STAT, NIF, email ou téléphone ; création / modification avec validation du STAT,
+   du NIF, de l'email et des téléphones malgaches ; suppression refusée tant que
+   l'entreprise est utilisée (candidature, achat ou marché). Les coordonnées sont
+   reprises automatiquement dans les formulaires et listes du module DAO.
+3. **DAO & Attribution** — dossiers rattachés aux lignes PPM, candidats et acheteurs.
    *Liste avec compteurs et écran de détail ; candidats et acheteurs numérotés ;
+   sélection de l'entreprise dans le référentiel (avec création à la volée) ;
    CRUD complet (dossiers, candidats, acheteurs) + désignation du retenu.*
-3. **Marché & Bordereau** — formalisation du contrat et éléments du marché.
+4. **Marché & Bordereau** — formalisation du contrat et éléments du marché.
    *Liste avec compteurs (marchés, montant HT total, éléments) et écran de détail ;
-   CRUD complet (marché + éléments du bordereau) + recalcul du montant HT.*
-4. **Suivi d'Exécution** *(cœur)* — liste avec compteurs des marchés en retard et clôturés,
+   titulaire choisi parmi les acheteurs du dossier ; CRUD complet (marché + éléments
+   du bordereau) + recalcul du montant HT.*
+5. **Suivi d'Exécution** *(cœur)* — liste avec compteurs des marchés en retard et clôturés,
    puis détail du suivi : TEF, Ordre de Service, avenants, réceptions et clôture.
    *Saisies en fenêtres modales ; CRUD complet des avenants ; statut calculé.*
-5. **Tableau de bord** — KPI d'exécution, filtres par exercice,
+6. **Tableau de bord** — KPI d'exécution, filtres par exercice,
    statut et période, alertes cliquables vers le suivi, répartition par statut
    et échéances des trois prochains mois.
-6. **Utilitaire** — sauvegarde / restauration en un clic du fichier SQLite (clé USB).
+7. **Utilitaire** — sauvegarde / restauration en un clic du fichier SQLite (clé USB).
    *Sélecteurs natifs (dossier/fichier) et confirmation avant restauration.*
 
 ## Documentation

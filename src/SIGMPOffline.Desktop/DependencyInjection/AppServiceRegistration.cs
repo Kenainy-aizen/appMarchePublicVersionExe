@@ -39,6 +39,7 @@ public static class AppServiceRegistration
         services.AddSingleton<ShellViewModel>();
         services.AddSingleton<DashboardViewModel>();
         services.AddSingleton<PpmViewModel>();
+        services.AddSingleton<EntreprisesViewModel>();
         services.AddSingleton<DossierDaoViewModel>();
         services.AddSingleton<MarcheViewModel>();
         services.AddSingleton<SuiviViewModel>();

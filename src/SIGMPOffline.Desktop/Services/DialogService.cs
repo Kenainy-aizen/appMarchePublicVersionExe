@@ -16,6 +16,7 @@ public sealed class DialogService : IDialogService
         Enregistrer<PpmEnteteDialogViewModel>(_ => new PpmEnteteDialogWindow());
         Enregistrer<PpmDetailDialogViewModel>(_ => new PpmDetailDialogWindow());
         Enregistrer<DossierDaoDialogViewModel>(_ => new DossierDaoDialogWindow());
+        Enregistrer<EntrepriseDialogViewModel>(_ => new EntrepriseDialogWindow());
         Enregistrer<CandidatDialogViewModel>(_ => new CandidatDialogWindow());
         Enregistrer<AcheteurDaoDialogViewModel>(_ => new AcheteurDaoDialogWindow());
         Enregistrer<MarcheDialogViewModel>(_ => new MarcheDialogWindow());

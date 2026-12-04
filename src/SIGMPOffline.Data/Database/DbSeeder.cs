@@ -109,21 +109,36 @@ public static class DbSeeder
 
         context.PpmEntetes.Add(entete);
 
+        // ---- Référentiel des entreprises (saisies une seule fois) ----
+        var routes = NouvelleEntreprise(
+            "STAT-1001", "NIF-1001", "ENTREPRISE ROUTES SA",
+            "Lot II A 12, Antananarivo", "+261 34 12 345 67", "contact@routes.mg");
+        var btp = NouvelleEntreprise(
+            "STAT-1002", "NIF-1002", "BTP CONSTRUCTIONS SARL",
+            "Lot III B 45, Antananarivo", "+261 33 45 678 90", "contact@btp-constructions.mg");
+        var genie = NouvelleEntreprise(
+            "STAT-1003", "NIF-1003", "TRAVAUX & GENIE CIVIL",
+            "Route d'Ankorondrano, Antananarivo", "+261 32 11 222 33", "contact@tgc.mg");
+        var auto = NouvelleEntreprise(
+            "STAT-2001", "NIF-2001", "AUTO DISTRIBUTION SA",
+            "Zone industrielle Forello, Tanjombato", "+261 34 98 765 43", "contact@auto-distribution.mg");
+        var conseil = NouvelleEntreprise(
+            "STAT-3001", "NIF-3001", "CONSEIL & SYSTEMES",
+            "Immeuble Tsaralalàna, Antananarivo", "+261 38 12 345 67", "contact@conseil-systemes.mg");
+
+        context.Entreprises.AddRange(routes, btp, genie, auto, conseil);
+
         // ---- Marché 1 : en retard (OS ancien, non clôturé) ----
         var dos1 = NouveauDossier("DAO-2026-001", "2026-001", new DateTime(2026, 1, 10),
             "DAO réhabilitation RN-15", 500_000m, 25_000_000m);
 
-        var c1 = nouveauCandidat("ENTREPRISE ROUTES SA", "STAT-1001", "NIF-1001", 2_350_000_000m, retenu: true);
-        var c2 = nouveauCandidat("BTP CONSTRUCTIONS SARL", "STAT-1002", "NIF-1002", 2_480_000_000m, retenu: false);
-        var c3 = nouveauCandidat("TRAVAUX & GENIE CIVIL", "STAT-1003", "NIF-1003", 2_600_000_000m, retenu: false);
-        dos1.Candidats.Add(c1);
-        dos1.Candidats.Add(c2);
-        dos1.Candidats.Add(c3);
+        dos1.Candidats.Add(nouveauCandidat(routes, 2_350_000_000m, retenu: true));
+        dos1.Candidats.Add(nouveauCandidat(btp, 2_480_000_000m, retenu: false));
+        dos1.Candidats.Add(nouveauCandidat(genie, 2_600_000_000m, retenu: false));
 
         // Acheteurs (ayant acquis le cahier des charges) ; le titulaire du marché en fait partie.
-        var a1 = nouvelAcheteur("ENTREPRISE ROUTES SA", "STAT-1001", "NIF-1001", new DateTime(2026, 1, 5));
-        dos1.Acheteurs.Add(a1);
-        dos1.Acheteurs.Add(nouvelAcheteur("BTP CONSTRUCTIONS SARL", "STAT-1002", "NIF-1002", new DateTime(2026, 1, 6)));
+        dos1.Acheteurs.Add(nouvelAcheteur(routes, new DateTime(2026, 1, 5)));
+        dos1.Acheteurs.Add(nouvelAcheteur(btp, new DateTime(2026, 1, 6)));
 
         var m1 = new Marche
         {
@@ -133,7 +148,7 @@ public static class DbSeeder
             MontantHT = 2_350_000_000m,
             DelaiExecutionJours = 120,
             StatutExecution = StatutExecution.EnCours,
-            NumStatTitulaire = a1.NumStat,
+            Titulaire = routes,
             Suivi = new SuiviExecution
             {
                 RefMarche = "M-2026-001",
@@ -160,11 +175,8 @@ public static class DbSeeder
         var dos2 = NouveauDossier("DAO-2026-002", "2026-002", new DateTime(2026, 6, 5),
             "DAO acquisition véhicules", 200_000m, 10_000_000m);
 
-        var c4 = nouveauCandidat("AUTO DISTRIBUTION SA", "STAT-2001", "NIF-2001", 812_000_000m, retenu: true);
-        dos2.Candidats.Add(c4);
-
-        var a2 = nouvelAcheteur("AUTO DISTRIBUTION SA", "STAT-2001", "NIF-2001", new DateTime(2026, 6, 1));
-        dos2.Acheteurs.Add(a2);
+        dos2.Candidats.Add(nouveauCandidat(auto, 812_000_000m, retenu: true));
+        dos2.Acheteurs.Add(nouvelAcheteur(auto, new DateTime(2026, 6, 1)));
 
         var m2 = new Marche
         {
@@ -174,7 +186,7 @@ public static class DbSeeder
             MontantHT = 812_000_000m,
             DelaiExecutionJours = 180,
             StatutExecution = StatutExecution.EnCours,
-            NumStatTitulaire = a2.NumStat,
+            Titulaire = auto,
             Suivi = new SuiviExecution
             {
                 RefMarche = "M-2026-002",
@@ -190,11 +202,8 @@ public static class DbSeeder
         var dos3 = NouveauDossier("DAO-2026-003", "2026-003", new DateTime(2026, 1, 25),
             "DAO audit informatique", 100_000m, 2_000_000m);
 
-        var c5 = nouveauCandidat("CONSEIL & SYSTEMES", "STAT-3001", "NIF-3001", 43_000_000m, retenu: true);
-        dos3.Candidats.Add(c5);
-
-        var a3 = nouvelAcheteur("CONSEIL & SYSTEMES", "STAT-3001", "NIF-3001", new DateTime(2026, 1, 20));
-        dos3.Acheteurs.Add(a3);
+        dos3.Candidats.Add(nouveauCandidat(conseil, 43_000_000m, retenu: true));
+        dos3.Acheteurs.Add(nouvelAcheteur(conseil, new DateTime(2026, 1, 20)));
 
         var m3 = new Marche
         {
@@ -204,7 +213,7 @@ public static class DbSeeder
             MontantHT = 43_000_000m,
             DelaiExecutionJours = 60,
             StatutExecution = StatutExecution.Cloture,
-            NumStatTitulaire = a3.NumStat,
+            Titulaire = conseil,
             Suivi = new SuiviExecution
             {
                 RefMarche = "M-2026-003",
@@ -241,30 +250,37 @@ public static class DbSeeder
             MontantCaution = montantCaution
         };
 
-    private static AcheteurDao nouvelAcheteur(
-        string raisonSociale,
+    private static Entreprise NouvelleEntreprise(
         string numStat,
         string numNif,
-        DateTime dateAchat)
+        string raisonSociale,
+        string adresse,
+        string telephone,
+        string email)
         => new()
         {
-            RaisonSociale = raisonSociale,
             NumStat = numStat,
             NumNIF = numNif,
+            RaisonSociale = raisonSociale,
+            Adresse = adresse,
+            Telephone = telephone,
+            Email = email
+        };
+
+    private static AcheteurDao nouvelAcheteur(Entreprise entreprise, DateTime dateAchat)
+        => new()
+        {
+            Entreprise = entreprise,
             DateAchat = dateAchat
         };
 
     private static Candidat nouveauCandidat(
-        string nom,
-        string numStat,
-        string numNif,
+        Entreprise entreprise,
         decimal montantOffre,
         bool retenu)
         => new()
         {
-            NomEntreprise = nom,
-            NumStat = numStat,
-            NumNIF = numNif,
+            Entreprise = entreprise,
             MontantOffre = montantOffre,
             EstRetenu = retenu
         };

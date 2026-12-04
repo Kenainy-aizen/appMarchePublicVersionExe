@@ -2,6 +2,7 @@ namespace SIGMPOffline.Domain.Entities;
 
 /// <summary>
 /// Candidat / soumissionnaire ayant déposé une offre pour un dossier.
+/// Les informations d'entreprise sont portées par le référentiel <see cref="Entreprise"/>.
 /// Table : <c>Candidat</c>.
 /// </summary>
 public class Candidat
@@ -12,14 +13,8 @@ public class Candidat
     /// <summary>Clé étrangère vers le dossier <see cref="DossierDao"/>.</summary>
     public string RefDossier { get; set; } = string.Empty;
 
-    /// <summary>Numéro de statistique.</summary>
-    public string NumStat { get; set; } = string.Empty;
-
-    /// <summary>Numéro d'identification fiscale (NIF).</summary>
-    public string NumNIF { get; set; } = string.Empty;
-
-    /// <summary>Nom de l'entreprise candidate.</summary>
-    public string NomEntreprise { get; set; } = string.Empty;
+    /// <summary>Clé étrangère vers l'entreprise candidate.</summary>
+    public int IdEntreprise { get; set; }
 
     /// <summary>Montant de l'offre soumise.</summary>
     public decimal MontantOffre { get; set; }
@@ -29,4 +24,7 @@ public class Candidat
 
     /// <summary>Dossier parent.</summary>
     public DossierDao? Dossier { get; set; }
+
+    /// <summary>Entreprise candidate (référentiel partagé).</summary>
+    public Entreprise? Entreprise { get; set; }
 }

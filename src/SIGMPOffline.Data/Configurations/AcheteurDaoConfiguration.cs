@@ -15,20 +15,24 @@ public class AcheteurDaoConfiguration : IEntityTypeConfiguration<AcheteurDao>
 
         builder.Property(x => x.IdAcheteur).ValueGeneratedOnAdd();
         builder.Property(x => x.RefDossier).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.NumStat).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.NumNIF).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.RaisonSociale).HasMaxLength(200).IsRequired();
-        builder.Property(x => x.Adresse).HasMaxLength(300);
+        builder.Property(x => x.IdEntreprise).IsRequired();
         builder.Property(x => x.DateAchat).IsRequired();
 
         builder.HasIndex(x => x.RefDossier);
-        // NumStat sert de clé alternée : le titulaire du marché (Marche.NumStatTitulaire)
-        // y fait référence. Elle doit donc être unique.
-        builder.HasAlternateKey(x => x.NumStat);
+        builder.HasIndex(x => x.IdEntreprise);
+
+        // Une entreprise n'achète qu'une fois le cahier des charges d'un dossier,
+        // mais peut être acheteuse de plusieurs dossiers.
+        builder.HasIndex(x => new { x.RefDossier, x.IdEntreprise }).IsUnique();
 
         builder.HasOne(x => x.Dossier)
             .WithMany(x => x.Acheteurs)
             .HasForeignKey(x => x.RefDossier)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne(x => x.Entreprise)
+            .WithMany(x => x.Acheteurs)
+            .HasForeignKey(x => x.IdEntreprise)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

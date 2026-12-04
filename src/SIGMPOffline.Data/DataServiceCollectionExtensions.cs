@@ -39,6 +39,7 @@ public static class DataServiceCollectionExtensions
         services.AddSingleton<IUtilisateurAccessor, UtilisateurAccessor>();
 
         services.AddScoped<IPpmRepository, PpmRepository>();
+        services.AddScoped<IEntrepriseRepository, EntrepriseRepository>();
         services.AddScoped<IDossierDaoRepository, DossierDaoRepository>();
         services.AddScoped<IMarcheRepository, MarcheRepository>();
         services.AddScoped<IProvinceRepository, ProvinceRepository>();

@@ -492,7 +492,13 @@ public partial class DossierDaoViewModel : PageViewModelBase
             return;
         }
 
-        var dialogue = new CandidatDialogViewModel();
+        var refDossier = DossierSelectionne.RefDossier;
+        var entreprises = await ChargerEntreprisesAsync();
+        var dialogue = new CandidatDialogViewModel(entreprises)
+        {
+            CreerEntrepriseAsync = CreerEntrepriseAsync
+        };
+
         if (!await _dialogues.AfficherAsync(dialogue))
         {
             return;
@@ -501,10 +507,13 @@ public partial class DossierDaoViewModel : PageViewModelBase
         var candidat = dialogue.VersEntite();
         await ExecuterAsync(
             () => _scopeRunner.ExecuterAsync<IDossierDaoService>(
-                service => service.AjouterCandidatAsync(DossierSelectionne.RefDossier, candidat)),
+                service => service.AjouterCandidatAsync(
+                    refDossier,
+                    candidat.IdEntreprise,
+                    candidat.MontantOffre)),
             "Le candidat a été ajouté.");
 
-        await ChargerDetailsAsync(DossierSelectionne.RefDossier);
+        await ChargerDetailsAsync(refDossier);
     }
 
     [RelayCommand]
@@ -526,7 +535,13 @@ public partial class DossierDaoViewModel : PageViewModelBase
             return;
         }
 
-        var dialogue = new CandidatDialogViewModel(candidatActuel);
+        var refDossier = DossierSelectionne.RefDossier;
+        var entreprises = await ChargerEntreprisesAsync();
+        var dialogue = new CandidatDialogViewModel(entreprises, candidatActuel)
+        {
+            CreerEntrepriseAsync = CreerEntrepriseAsync
+        };
+
         if (!await _dialogues.AfficherAsync(dialogue))
         {
             return;
@@ -535,10 +550,10 @@ public partial class DossierDaoViewModel : PageViewModelBase
         var candidat = dialogue.VersEntite();
         await ExecuterAsync(
             () => _scopeRunner.ExecuterAsync<IDossierDaoService>(
-                service => service.ModifierCandidatAsync(DossierSelectionne.RefDossier, candidat)),
+                service => service.ModifierCandidatAsync(refDossier, candidat)),
             "Le candidat a été modifié.");
 
-        await ChargerDetailsAsync(DossierSelectionne.RefDossier);
+        await ChargerDetailsAsync(refDossier);
     }
 
     [RelayCommand]
@@ -560,7 +575,7 @@ public partial class DossierDaoViewModel : PageViewModelBase
             return;
         }
 
-        var nom = candidatActuel.NomEntreprise;
+        var nom = candidatActuel.Entreprise?.RaisonSociale ?? "—";
         var id = candidatActuel.IdCandidat;
         var confirme = await _dialogues.ConfirmerAsync(
             "Supprimer le candidat",
@@ -617,7 +632,13 @@ public partial class DossierDaoViewModel : PageViewModelBase
             return;
         }
 
-        var dialogue = new AcheteurDaoDialogViewModel();
+        var refDossier = DossierSelectionne.RefDossier;
+        var entreprises = await ChargerEntreprisesAsync();
+        var dialogue = new AcheteurDaoDialogViewModel(entreprises)
+        {
+            CreerEntrepriseAsync = CreerEntrepriseAsync
+        };
+
         if (!await _dialogues.AfficherAsync(dialogue))
         {
             return;
@@ -626,10 +647,13 @@ public partial class DossierDaoViewModel : PageViewModelBase
         var acheteur = dialogue.VersEntite();
         await ExecuterAsync(
             () => _scopeRunner.ExecuterAsync<IDossierDaoService>(
-                service => service.AjouterAcheteurAsync(DossierSelectionne.RefDossier, acheteur)),
+                service => service.AjouterAcheteurAsync(
+                    refDossier,
+                    acheteur.IdEntreprise,
+                    acheteur.DateAchat)),
             "L'acheteur a été ajouté.");
 
-        await ChargerDetailsAsync(DossierSelectionne.RefDossier);
+        await ChargerDetailsAsync(refDossier);
     }
 
     [RelayCommand]
@@ -651,7 +675,13 @@ public partial class DossierDaoViewModel : PageViewModelBase
             return;
         }
 
-        var dialogue = new AcheteurDaoDialogViewModel(acheteurActuel);
+        var refDossier = DossierSelectionne.RefDossier;
+        var entreprises = await ChargerEntreprisesAsync();
+        var dialogue = new AcheteurDaoDialogViewModel(entreprises, acheteurActuel)
+        {
+            CreerEntrepriseAsync = CreerEntrepriseAsync
+        };
+
         if (!await _dialogues.AfficherAsync(dialogue))
         {
             return;
@@ -660,10 +690,10 @@ public partial class DossierDaoViewModel : PageViewModelBase
         var acheteur = dialogue.VersEntite();
         await ExecuterAsync(
             () => _scopeRunner.ExecuterAsync<IDossierDaoService>(
-                service => service.ModifierAcheteurAsync(DossierSelectionne.RefDossier, acheteur)),
+                service => service.ModifierAcheteurAsync(refDossier, acheteur)),
             "L'acheteur a été modifié.");
 
-        await ChargerDetailsAsync(DossierSelectionne.RefDossier);
+        await ChargerDetailsAsync(refDossier);
     }
 
     [RelayCommand]
@@ -685,7 +715,7 @@ public partial class DossierDaoViewModel : PageViewModelBase
             return;
         }
 
-        var nom = acheteurActuel.RaisonSociale;
+        var nom = acheteurActuel.Entreprise?.RaisonSociale ?? "—";
         var id = acheteurActuel.IdAcheteur;
         var confirme = await _dialogues.ConfirmerAsync(
             "Supprimer l'acheteur",
@@ -768,6 +798,43 @@ public partial class DossierDaoViewModel : PageViewModelBase
         finally
         {
             _chargementDetails.Release();
+        }
+    }
+
+    private Task<IReadOnlyList<Entreprise>> ChargerEntreprisesAsync()
+        => _scopeRunner.ExecuterAsync<IEntrepriseService, IReadOnlyList<Entreprise>>(
+            service => service.ListerAsync());
+
+    /// <summary>
+    /// Ouvre le formulaire de création d'une entreprise et l'enregistre dans le
+    /// référentiel, sans quitter le formulaire DAO appelant. Retourne <c>null</c>
+    /// si l'utilisateur annule.
+    /// </summary>
+    private async Task<Entreprise?> CreerEntrepriseAsync()
+    {
+        Entreprise? modele = null;
+
+        while (true)
+        {
+            var dialogue = new EntrepriseDialogViewModel(modele);
+            if (!await _dialogues.AfficherAsync(dialogue))
+            {
+                return null;
+            }
+
+            var saisie = dialogue.VersEntite();
+            try
+            {
+                return await _scopeRunner.ExecuterAsync<IEntrepriseService, Entreprise>(
+                    service => service.AjouterAsync(saisie));
+            }
+            catch (Exception ex)
+            {
+                // Erreur métier (unicité du STAT / NIF, par exemple) : on
+                // réaffiche le formulaire pré-rempli pour correction.
+                await _dialogues.InformerAsync("Création impossible", ex.Message);
+                modele = saisie;
+            }
         }
     }
 

@@ -20,6 +20,15 @@ public static class Icones
     public static readonly Geometry Dao =
         Geometry.Parse("M3 6 H9.5 L11.5 8.5 H21 V19 H3 Z");
 
+    /// <summary>Entreprises : immeuble avec fenêtres.</summary>
+    public static readonly Geometry Entreprises = Geometry.Parse(
+        "M3 21 V4 H14 V21 Z " +
+        "M5.5 6.5 H8 V9 H5.5 Z M9.5 6.5 H12 V9 H9.5 Z " +
+        "M5.5 11 H8 V13.5 H5.5 Z M9.5 11 H12 V13.5 H9.5 Z " +
+        "M5.5 15.5 H8 V18 H5.5 Z M9.5 15.5 H12 V18 H9.5 Z " +
+        "M15 9 H21 V21 H15 Z " +
+        "M17 12 H19 V14 H17 Z M17 16 H19 V18 H17 Z");
+
     /// <summary>Marchés : document à coin replié.</summary>
     public static readonly Geometry Marche =
         Geometry.Parse("M6 3 H14 L18 7 V21 H6 Z");

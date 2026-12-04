@@ -794,7 +794,9 @@ public partial class MarcheViewModel : PageViewModelBase
             var complet = await _scopeRunner.ExecuterAsync<IDossierDaoService, DossierDao>(
                 service => service.ObtenirAsync(dossier.RefDossier));
             resultat[dossier.RefDossier] = complet.Acheteurs
-                .Select(a => new OptionTitulaire(a.NumStat, $"{a.RaisonSociale} ({a.NumStat})"))
+                .Select(a => new OptionTitulaire(
+                    a.IdEntreprise,
+                    $"{a.Entreprise?.RaisonSociale ?? "—"} ({a.Entreprise?.NumStat ?? "—"})"))
                 .ToList();
         }
 

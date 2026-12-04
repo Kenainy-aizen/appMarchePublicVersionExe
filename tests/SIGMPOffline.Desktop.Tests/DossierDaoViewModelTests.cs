@@ -37,10 +37,10 @@ public class DossierDaoViewModelTests
         public Task<IReadOnlyList<DossierDao>> ListerAsync(CancellationToken cancellationToken = default)
             => Task.FromResult(_dossiers);
 
-        public Task<AcheteurDao> AjouterAcheteurAsync(string refDossier, AcheteurDao acheteur, CancellationToken cancellationToken = default)
+        public Task<AcheteurDao> AjouterAcheteurAsync(string refDossier, int idEntreprise, DateTime dateAchat, CancellationToken cancellationToken = default)
             => throw new NotSupportedException();
 
-        public Task<Candidat> AjouterCandidatAsync(string refDossier, Candidat candidat, CancellationToken cancellationToken = default)
+        public Task<Candidat> AjouterCandidatAsync(string refDossier, int idEntreprise, decimal montantOffre, bool estRetenu = false, CancellationToken cancellationToken = default)
             => throw new NotSupportedException();
 
         public Task ModifierAsync(DossierDao dossier, CancellationToken cancellationToken = default)

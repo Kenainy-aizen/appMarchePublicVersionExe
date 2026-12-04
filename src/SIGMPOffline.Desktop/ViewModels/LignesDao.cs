@@ -11,8 +11,17 @@ public sealed class LigneCandidat(int numero, Candidat candidat)
     /// <summary>Candidat sous-jacent.</summary>
     public Candidat Candidat { get; } = candidat;
 
-    /// <summary>Nom de l'entreprise candidate.</summary>
-    public string NomEntreprise => Candidat.NomEntreprise;
+    /// <summary>Raison sociale de l'entreprise candidate (référentiel partagé).</summary>
+    public string NomEntreprise => Candidat.Entreprise?.RaisonSociale ?? "—";
+
+    /// <summary>Numéro de statistique de l'entreprise candidate.</summary>
+    public string NumStat => Candidat.Entreprise?.NumStat ?? "—";
+
+    /// <summary>Téléphone de l'entreprise candidate.</summary>
+    public string Telephone => Candidat.Entreprise?.Telephone ?? "—";
+
+    /// <summary>Email de l'entreprise candidate.</summary>
+    public string Email => Candidat.Entreprise?.Email ?? "—";
 
     /// <summary>Montant de l'offre soumise.</summary>
     public decimal MontantOffre => Candidat.MontantOffre;
@@ -30,11 +39,17 @@ public sealed class LigneAcheteur(int numero, AcheteurDao acheteur)
     /// <summary>Acheteur sous-jacent.</summary>
     public AcheteurDao Acheteur { get; } = acheteur;
 
-    /// <summary>Raison sociale de l'entreprise.</summary>
-    public string RaisonSociale => Acheteur.RaisonSociale;
+    /// <summary>Raison sociale de l'entreprise (référentiel partagé).</summary>
+    public string RaisonSociale => Acheteur.Entreprise?.RaisonSociale ?? "—";
 
-    /// <summary>Numéro de statistique.</summary>
-    public string NumStat => Acheteur.NumStat;
+    /// <summary>Numéro de statistique de l'entreprise.</summary>
+    public string NumStat => Acheteur.Entreprise?.NumStat ?? "—";
+
+    /// <summary>Téléphone de l'entreprise.</summary>
+    public string Telephone => Acheteur.Entreprise?.Telephone ?? "—";
+
+    /// <summary>Email de l'entreprise.</summary>
+    public string Email => Acheteur.Entreprise?.Email ?? "—";
 
     /// <summary>Date d'achat du cahier des charges.</summary>
     public DateTime DateAchat => Acheteur.DateAchat;

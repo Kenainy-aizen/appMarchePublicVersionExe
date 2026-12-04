@@ -92,10 +92,16 @@ public class DialoguesDaoTests
         Assert.False(new DossierDaoDialogViewModel(Lignes(), existant).RefDossierModifiable);
     }
 
+    private static IReadOnlyList<Entreprise> Entreprises() =>
+    [
+        new Entreprise { IdEntreprise = 1, NumStat = "STAT-1", NumNIF = "NIF-1", RaisonSociale = "ACME" },
+        new Entreprise { IdEntreprise = 2, NumStat = "STAT-2", NumNIF = "NIF-2", RaisonSociale = "ACME SARL" }
+    ];
+
     [Fact]
-    public void Candidat_refuse_un_nom_vide()
+    public void Candidat_refuse_une_entreprise_non_selectionnee()
     {
-        var vm = new CandidatDialogViewModel { NomEntreprise = "" };
+        var vm = new CandidatDialogViewModel(Entreprises());
         var ferme = false;
         vm.CloseRequested += (_, _) => ferme = true;
 
@@ -106,58 +112,74 @@ public class DialoguesDaoTests
     }
 
     [Fact]
-    public void Candidat_VersEntite_conserve_l_identifiant()
+    public void Candidat_VersEntite_conserve_l_identifiant_et_l_entreprise()
     {
-        var existant = new Candidat { IdCandidat = 42, NomEntreprise = "ACME", MontantOffre = 10m };
-        var vm = new CandidatDialogViewModel(existant) { NomEntreprise = "ACME SARL" };
-
-        var entite = vm.VersEntite();
-
-        Assert.Equal(42, entite.IdCandidat);
-        Assert.Equal("ACME SARL", entite.NomEntreprise);
-    }
-
-    [Fact]
-    public void Acheteur_refuse_une_raison_sociale_vide()
-    {
-        var vm = new AcheteurDaoDialogViewModel { RaisonSociale = "" };
-        var ferme = false;
-        vm.CloseRequested += (_, _) => ferme = true;
-
-        vm.ValiderCommand.Execute(null);
-
-        Assert.False(ferme);
-        Assert.NotNull(vm.Erreur);
-    }
-
-    [Fact]
-    public void Acheteur_VersEntite_normalise_l_adresse_vide()
-    {
-        var vm = new AcheteurDaoDialogViewModel
+        var entreprises = Entreprises();
+        var existant = new Candidat
         {
-            RaisonSociale = "Fournisseur",
-            Adresse = "   "
+            IdCandidat = 42,
+            IdEntreprise = entreprises[0].IdEntreprise,
+            Entreprise = entreprises[0],
+            MontantOffre = 10m
+        };
+        var vm = new CandidatDialogViewModel(entreprises, existant)
+        {
+            EntrepriseSelectionnee = entreprises[1]
         };
 
         var entite = vm.VersEntite();
 
-        Assert.Null(entite.Adresse);
+        Assert.Equal(42, entite.IdCandidat);
+        Assert.Equal(entreprises[1].IdEntreprise, entite.IdEntreprise);
+    }
+
+    [Fact]
+    public void Candidat_recherche_filtre_les_entreprises()
+    {
+        var vm = new CandidatDialogViewModel(Entreprises());
+
+        vm.RechercheEntreprise = "SARL";
+
+        var resultat = Assert.Single(vm.EntreprisesFiltrees);
+        Assert.Equal("ACME SARL", resultat.RaisonSociale);
+    }
+
+    [Fact]
+    public void Acheteur_refuse_une_entreprise_non_selectionnee()
+    {
+        var vm = new AcheteurDaoDialogViewModel(Entreprises());
+        var ferme = false;
+        vm.CloseRequested += (_, _) => ferme = true;
+
+        vm.ValiderCommand.Execute(null);
+
+        Assert.False(ferme);
+        Assert.NotNull(vm.Erreur);
+    }
+
+    [Fact]
+    public void Acheteur_VersEntite_mappe_l_entreprise_et_la_date()
+    {
+        var entreprises = Entreprises();
+        var vm = new AcheteurDaoDialogViewModel(entreprises)
+        {
+            EntrepriseSelectionnee = entreprises[1],
+            DateAchat = new DateTimeOffset(2026, 1, 8, 0, 0, 0, TimeSpan.Zero)
+        };
+
+        var entite = vm.VersEntite();
+
+        Assert.Equal(entreprises[1].IdEntreprise, entite.IdEntreprise);
+        Assert.Equal(new DateTime(2026, 1, 8), entite.DateAchat);
     }
 
     [Fact]
     public void Acheteur_initialise_la_date_d_achat_par_defaut()
     {
         // Une entité avec DateAchat par défaut ne doit pas lever (dépassement de plage).
-        var existant = new AcheteurDao { IdAcheteur = 1, RaisonSociale = "X" };
-        var vm = new AcheteurDaoDialogViewModel(existant);
+        var existant = new AcheteurDao { IdAcheteur = 1, IdEntreprise = 1 };
+        var vm = new AcheteurDaoDialogViewModel(Entreprises(), existant);
 
         Assert.NotNull(vm.DateAchat);
-    }
-
-    [Fact]
-    public void Acheteur_le_num_stat_n_est_modifiable_qu_a_la_creation()
-    {
-        Assert.True(new AcheteurDaoDialogViewModel().NumStatModifiable);
-        Assert.False(new AcheteurDaoDialogViewModel(new AcheteurDao { IdAcheteur = 1 }).NumStatModifiable);
     }
 }

@@ -23,27 +23,11 @@ namespace SIGMPOffline.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("Adresse")
-                        .HasMaxLength(300)
-                        .HasColumnType("TEXT");
-
                     b.Property<DateTime>("DateAchat")
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("NumNIF")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("NumStat")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("RaisonSociale")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("TEXT");
+                    b.Property<int>("IdEntreprise")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("RefDossier")
                         .IsRequired()
@@ -52,7 +36,12 @@ namespace SIGMPOffline.Data.Migrations
 
                     b.HasKey("IdAcheteur");
 
+                    b.HasIndex("IdEntreprise");
+
                     b.HasIndex("RefDossier");
+
+                    b.HasIndex("RefDossier", "IdEntreprise")
+                        .IsUnique();
 
                     b.ToTable("AcheteurDAO", (string)null);
                 });
@@ -102,23 +91,11 @@ namespace SIGMPOffline.Data.Migrations
                     b.Property<bool>("EstRetenu")
                         .HasColumnType("INTEGER");
 
-                    b.Property<long>("MontantOffre")
+                    b.Property<int>("IdEntreprise")
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("NomEntreprise")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("NumNIF")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("NumStat")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("TEXT");
+                    b.Property<long>("MontantOffre")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("RefDossier")
                         .IsRequired()
@@ -129,7 +106,12 @@ namespace SIGMPOffline.Data.Migrations
 
                     b.HasIndex("EstRetenu");
 
+                    b.HasIndex("IdEntreprise");
+
                     b.HasIndex("RefDossier");
+
+                    b.HasIndex("RefDossier", "IdEntreprise")
+                        .IsUnique();
 
                     b.ToTable("Candidat", (string)null);
                 });
@@ -224,6 +206,49 @@ namespace SIGMPOffline.Data.Migrations
                     b.ToTable("ElementMarche", (string)null);
                 });
 
+            modelBuilder.Entity("SIGMPOffline.Domain.Entities.Entreprise", b =>
+                {
+                    b.Property<int>("IdEntreprise")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Adresse")
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NumNIF")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NumStat")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RaisonSociale")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Telephone")
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("IdEntreprise");
+
+                    b.HasIndex("NumStat")
+                        .IsUnique();
+
+                    b.HasIndex("RaisonSociale");
+
+                    b.ToTable("Entreprise", (string)null);
+                });
+
             modelBuilder.Entity("SIGMPOffline.Domain.Entities.HistoriqueEvenement", b =>
                 {
                     b.Property<long>("IdHistorique")
@@ -286,15 +311,14 @@ namespace SIGMPOffline.Data.Migrations
                     b.Property<int>("DelaiExecutionJours")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("IdEntrepriseTitulaire")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int?>("IdProvince")
                         .HasColumnType("INTEGER");
 
                     b.Property<long>("MontantHT")
                         .HasColumnType("INTEGER");
-
-                    b.Property<string>("NumStatTitulaire")
-                        .HasMaxLength(50)
-                        .HasColumnType("TEXT");
 
                     b.Property<string>("ObjetMarche")
                         .IsRequired()
@@ -313,9 +337,9 @@ namespace SIGMPOffline.Data.Migrations
 
                     b.HasKey("RefMarche");
 
-                    b.HasIndex("IdProvince");
+                    b.HasIndex("IdEntrepriseTitulaire");
 
-                    b.HasIndex("NumStatTitulaire");
+                    b.HasIndex("IdProvince");
 
                     b.HasIndex("RefDossier")
                         .IsUnique();
@@ -563,6 +587,12 @@ namespace SIGMPOffline.Data.Migrations
 
             modelBuilder.Entity("SIGMPOffline.Domain.Entities.AcheteurDao", b =>
                 {
+                    b.HasOne("SIGMPOffline.Domain.Entities.Entreprise", "Entreprise")
+                        .WithMany("Acheteurs")
+                        .HasForeignKey("IdEntreprise")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("SIGMPOffline.Domain.Entities.DossierDao", "Dossier")
                         .WithMany("Acheteurs")
                         .HasForeignKey("RefDossier")
@@ -570,6 +600,8 @@ namespace SIGMPOffline.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Dossier");
+
+                    b.Navigation("Entreprise");
                 });
 
             modelBuilder.Entity("SIGMPOffline.Domain.Entities.Avenant", b =>
@@ -585,6 +617,12 @@ namespace SIGMPOffline.Data.Migrations
 
             modelBuilder.Entity("SIGMPOffline.Domain.Entities.Candidat", b =>
                 {
+                    b.HasOne("SIGMPOffline.Domain.Entities.Entreprise", "Entreprise")
+                        .WithMany("Candidats")
+                        .HasForeignKey("IdEntreprise")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("SIGMPOffline.Domain.Entities.DossierDao", "Dossier")
                         .WithMany("Candidats")
                         .HasForeignKey("RefDossier")
@@ -592,6 +630,8 @@ namespace SIGMPOffline.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Dossier");
+
+                    b.Navigation("Entreprise");
                 });
 
             modelBuilder.Entity("SIGMPOffline.Domain.Entities.DossierDao", b =>
@@ -625,15 +665,14 @@ namespace SIGMPOffline.Data.Migrations
 
             modelBuilder.Entity("SIGMPOffline.Domain.Entities.Marche", b =>
                 {
+                    b.HasOne("SIGMPOffline.Domain.Entities.Entreprise", "Titulaire")
+                        .WithMany("MarchesTitulaire")
+                        .HasForeignKey("IdEntrepriseTitulaire")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("SIGMPOffline.Domain.Entities.Province", "Province")
                         .WithMany()
                         .HasForeignKey("IdProvince")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.HasOne("SIGMPOffline.Domain.Entities.AcheteurDao", "Titulaire")
-                        .WithMany()
-                        .HasForeignKey("NumStatTitulaire")
-                        .HasPrincipalKey("NumStat")
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("SIGMPOffline.Domain.Entities.DossierDao", "Dossier")
@@ -718,6 +757,15 @@ namespace SIGMPOffline.Data.Migrations
                     b.Navigation("Candidats");
 
                     b.Navigation("Marche");
+                });
+
+            modelBuilder.Entity("SIGMPOffline.Domain.Entities.Entreprise", b =>
+                {
+                    b.Navigation("Acheteurs");
+
+                    b.Navigation("Candidats");
+
+                    b.Navigation("MarchesTitulaire");
                 });
 
             modelBuilder.Entity("SIGMPOffline.Domain.Entities.Marche", b =>

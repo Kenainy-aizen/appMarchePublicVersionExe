@@ -10,6 +10,9 @@ public interface IUnitOfWork : IAsyncDisposable
     /// <summary>Repository des PPM.</summary>
     IPpmRepository Ppm { get; }
 
+    /// <summary>Repository du référentiel des entreprises.</summary>
+    IEntrepriseRepository Entreprises { get; }
+
     /// <summary>Repository des dossiers DAO.</summary>
     IDossierDaoRepository Dossiers { get; }
 

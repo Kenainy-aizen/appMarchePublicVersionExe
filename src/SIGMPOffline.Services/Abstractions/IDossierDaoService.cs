@@ -17,11 +17,26 @@ public interface IDossierDaoService
     /// <summary>Récupère un dossier complet (lève si absent).</summary>
     Task<DossierDao> ObtenirAsync(string refDossier, CancellationToken cancellationToken = default);
 
-    /// <summary>Enregistre un acheteur de DAO.</summary>
-    Task<AcheteurDao> AjouterAcheteurAsync(string refDossier, AcheteurDao acheteur, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Enregistre un acheteur de DAO à partir d'une entreprise du référentiel.
+    /// Refuse si l'entreprise est déjà acheteuse de ce dossier.
+    /// </summary>
+    Task<AcheteurDao> AjouterAcheteurAsync(
+        string refDossier,
+        int idEntreprise,
+        DateTime dateAchat,
+        CancellationToken cancellationToken = default);
 
-    /// <summary>Enregistre un candidat / soumissionnaire.</summary>
-    Task<Candidat> AjouterCandidatAsync(string refDossier, Candidat candidat, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Enregistre un candidat / soumissionnaire à partir d'une entreprise du référentiel.
+    /// Refuse si l'entreprise est déjà candidate pour ce dossier.
+    /// </summary>
+    Task<Candidat> AjouterCandidatAsync(
+        string refDossier,
+        int idEntreprise,
+        decimal montantOffre,
+        bool estRetenu = false,
+        CancellationToken cancellationToken = default);
 
     /// <summary>Met à jour un dossier existant.</summary>
     Task ModifierAsync(DossierDao dossier, CancellationToken cancellationToken = default);

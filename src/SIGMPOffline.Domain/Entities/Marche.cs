@@ -22,10 +22,10 @@ public class Marche : IProvinceScoped
     public string RefDossier { get; set; } = string.Empty;
 
     /// <summary>
-    /// Clé étrangère vers l'acheteur titulaire du marché (numéro de statistique),
-    /// le cas échéant. Référence <see cref="AcheteurDao.NumStat"/>.
+    /// Clé étrangère vers l'entreprise titulaire du marché, le cas échéant.
+    /// Le titulaire doit figurer parmi les acheteurs du dossier du marché.
     /// </summary>
-    public string? NumStatTitulaire { get; set; }
+    public int? IdEntrepriseTitulaire { get; set; }
 
     /// <summary>Objet du marché.</summary>
     public string ObjetMarche { get; set; } = string.Empty;
@@ -42,8 +42,8 @@ public class Marche : IProvinceScoped
     /// <summary>Dossier DAO d'origine (0 ou 1).</summary>
     public DossierDao? Dossier { get; set; }
 
-    /// <summary>Acheteur titulaire du marché — relation 0..1.</summary>
-    public AcheteurDao? Titulaire { get; set; }
+    /// <summary>Entreprise titulaire du marché — relation 0..1.</summary>
+    public Entreprise? Titulaire { get; set; }
 
     /// <summary>Articles / éléments du bordereau.</summary>
     public ICollection<ElementMarche> Elements { get; set; } = new List<ElementMarche>();
