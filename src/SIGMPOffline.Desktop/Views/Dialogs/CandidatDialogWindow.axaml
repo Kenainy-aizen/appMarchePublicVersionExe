@@ -38,6 +38,8 @@
                     </DataTemplate>
                 </ComboBox.ItemTemplate>
             </ComboBox>
+            <TextBlock Classes="muted" TextWrapping="Wrap"
+                       Text="Seules les entreprises ayant acheté le cahier des charges du dossier sont proposées." />
         </StackPanel>
 
         <Border Classes="card">

@@ -65,14 +65,15 @@ public static class GraphSeeder
             Email = "contact@acme-btp.mg"
         });
 
+        // L'acheteur titulaire et le candidat partagent la même entreprise du référentiel.
+        // L'achat du cahier des charges précède nécessairement la candidature.
+        await dao.AjouterAcheteurAsync(
+            refDossier, entreprise.IdEntreprise, new DateTime(2026, 1, 5));
+
         var candidat = await dao.AjouterCandidatAsync(
             refDossier, entreprise.IdEntreprise, 900_000m);
 
         await dao.DesignerRetenuAsync(refDossier, candidat.IdCandidat);
-
-        // L'acheteur titulaire et le candidat partagent la même entreprise du référentiel.
-        await dao.AjouterAcheteurAsync(
-            refDossier, entreprise.IdEntreprise, new DateTime(2026, 1, 5));
 
         await marches.CreerDepuisDossierAsync(new Marche
         {

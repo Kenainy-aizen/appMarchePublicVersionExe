@@ -493,11 +493,14 @@ public partial class DossierDaoViewModel : PageViewModelBase
         }
 
         var refDossier = DossierSelectionne.RefDossier;
-        var entreprises = await ChargerEntreprisesAsync();
-        var dialogue = new CandidatDialogViewModel(entreprises)
+        var entreprises = EntreprisesCandidates();
+        if (entreprises.Count == 0)
         {
-            CreerEntrepriseAsync = CreerEntrepriseAsync
-        };
+            await InformerAucunAcheteurAsync();
+            return;
+        }
+
+        var dialogue = new CandidatDialogViewModel(entreprises);
 
         if (!await _dialogues.AfficherAsync(dialogue))
         {
@@ -536,11 +539,14 @@ public partial class DossierDaoViewModel : PageViewModelBase
         }
 
         var refDossier = DossierSelectionne.RefDossier;
-        var entreprises = await ChargerEntreprisesAsync();
-        var dialogue = new CandidatDialogViewModel(entreprises, candidatActuel)
+        var entreprises = EntreprisesCandidates();
+        if (entreprises.Count == 0)
         {
-            CreerEntrepriseAsync = CreerEntrepriseAsync
-        };
+            await InformerAucunAcheteurAsync();
+            return;
+        }
+
+        var dialogue = new CandidatDialogViewModel(entreprises, candidatActuel);
 
         if (!await _dialogues.AfficherAsync(dialogue))
         {
@@ -804,6 +810,23 @@ public partial class DossierDaoViewModel : PageViewModelBase
     private Task<IReadOnlyList<Entreprise>> ChargerEntreprisesAsync()
         => _scopeRunner.ExecuterAsync<IEntrepriseService, IReadOnlyList<Entreprise>>(
             service => service.ListerAsync());
+
+    /// <summary>
+    /// Entreprises autorisées à être candidates : celles qui ont acheté le cahier
+    /// des charges du dossier (acheteurs DAO), sans doublon.
+    /// </summary>
+    private IReadOnlyList<Entreprise> EntreprisesCandidates()
+        => Acheteurs
+            .Select(ligne => ligne.Acheteur.Entreprise)
+            .OfType<Entreprise>()
+            .DistinctBy(entreprise => entreprise.IdEntreprise)
+            .ToList();
+
+    private Task InformerAucunAcheteurAsync()
+        => _dialogues.InformerAsync(
+            "Aucun acheteur",
+            "Ajoutez d'abord les entreprises ayant acheté le cahier des charges : "
+            + "seules celles-ci peuvent être candidates.");
 
     /// <summary>
     /// Ouvre le formulaire de création d'une entreprise et l'enregistre dans le

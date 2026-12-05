@@ -141,7 +141,8 @@ PPMEntete (1) ──< (N) PPMDetail
 
 - `IdCandidat` (PK, auto-incrément)
 - `RefDossier` (FK → `DossierDAO.RefDossier`)
-- `IdEntreprise` (FK → `Entreprise.IdEntreprise`) — index unique `(RefDossier, IdEntreprise)`
+- `IdEntreprise` (FK → `Entreprise.IdEntreprise`) — index unique `(RefDossier, IdEntreprise)` ;
+  l'entreprise doit déjà être acheteuse du dossier (`AcheteurDAO`)
 - `MontantOffre`, `EstRetenu`
 
 ### 7. Marche

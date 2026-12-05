@@ -139,6 +139,7 @@ public static class DbSeeder
         // Acheteurs (ayant acquis le cahier des charges) ; le titulaire du marché en fait partie.
         dos1.Acheteurs.Add(nouvelAcheteur(routes, new DateTime(2026, 1, 5)));
         dos1.Acheteurs.Add(nouvelAcheteur(btp, new DateTime(2026, 1, 6)));
+        dos1.Acheteurs.Add(nouvelAcheteur(genie, new DateTime(2026, 1, 7)));
 
         var m1 = new Marche
         {

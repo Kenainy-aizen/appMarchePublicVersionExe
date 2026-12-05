@@ -200,6 +200,7 @@ dotnet ef database update --project src/SIGMPOffline.Data --startup-project src/
 3. **DAO & Attribution** — dossiers rattachés aux lignes PPM, candidats et acheteurs.
    *Liste avec compteurs et écran de détail ; candidats et acheteurs numérotés ;
    sélection de l'entreprise dans le référentiel (avec création à la volée) ;
+   un candidat est obligatoirement choisi parmi les acheteurs du dossier ;
    CRUD complet (dossiers, candidats, acheteurs) + désignation du retenu.*
 4. **Marché & Bordereau** — formalisation du contrat et éléments du marché.
    *Liste avec compteurs (marchés, montant HT total, éléments) et écran de détail ;

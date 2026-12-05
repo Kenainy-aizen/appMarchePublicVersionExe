@@ -208,8 +208,8 @@ public class EntrepriseServiceTests
             CoutCahierCharges = 10m,
             MontantCaution = 20m
         });
-        await dossier.AjouterCandidatAsync("DOS-ENT", entreprise.IdEntreprise, 500m);
         await dossier.AjouterAcheteurAsync(
             "DOS-ENT", entreprise.IdEntreprise, new DateTime(2026, 1, 2));
+        await dossier.AjouterCandidatAsync("DOS-ENT", entreprise.IdEntreprise, 500m);
     }
 }

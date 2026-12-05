@@ -7,8 +7,8 @@ namespace SIGMPOffline.Desktop.ViewModels.Dialogs;
 
 /// <summary>
 /// Formulaire de création / modification d'un candidat (soumissionnaire).
-/// L'entreprise est choisie dans le référentiel partagé ; elle peut être créée
-/// à la volée sans quitter ce formulaire.
+/// L'entreprise est choisie parmi les acheteurs du dossier (entreprises ayant
+/// acheté le cahier des charges) ; elle ne peut pas être créée depuis ce formulaire.
 /// </summary>
 public partial class CandidatDialogViewModel : DialogViewModelBase
 {
@@ -146,7 +146,7 @@ public partial class CandidatDialogViewModel : DialogViewModelBase
     {
         if (EntrepriseSelectionnee is null)
         {
-            Erreur = "Sélectionnez l'entreprise candidate (ou créez-en une).";
+            Erreur = "Sélectionnez l'entreprise candidate parmi les acheteurs du dossier.";
             return false;
         }
 

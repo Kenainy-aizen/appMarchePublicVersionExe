@@ -29,7 +29,7 @@ public interface IDossierDaoService
 
     /// <summary>
     /// Enregistre un candidat / soumissionnaire à partir d'une entreprise du référentiel.
-    /// Refuse si l'entreprise est déjà candidate pour ce dossier.
+    /// Refuse si l'entreprise n'est pas déjà acheteuse du dossier ou si elle est déjà candidate.
     /// </summary>
     Task<Candidat> AjouterCandidatAsync(
         string refDossier,
@@ -44,7 +44,9 @@ public interface IDossierDaoService
     /// <summary>Supprime un dossier (et, en cascade, ses candidats / acheteurs).</summary>
     Task SupprimerAsync(string refDossier, CancellationToken cancellationToken = default);
 
-    /// <summary>Met à jour un candidat existant.</summary>
+    /// <summary>
+    /// Met à jour un candidat existant. L'entreprise choisie doit être acheteuse du dossier.
+    /// </summary>
     Task ModifierCandidatAsync(string refDossier, Candidat candidat, CancellationToken cancellationToken = default);
 
     /// <summary>Supprime un candidat.</summary>

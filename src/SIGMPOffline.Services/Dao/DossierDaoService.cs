@@ -108,10 +108,11 @@ public class DossierDaoService : IDossierDaoService
         bool estRetenu = false,
         CancellationToken cancellationToken = default)
     {
-        var dossier = await _dossiers.GetWithCandidatsAsync(refDossier, cancellationToken)
+        var dossier = await _dossiers.GetFullAsync(refDossier, cancellationToken)
             ?? throw new EntityNotFoundException(nameof(DossierDao), refDossier);
 
         await VerifierEntrepriseAsync(idEntreprise, cancellationToken);
+        VerifierEntrepriseAcheteuse(dossier, idEntreprise);
 
         if (dossier.Candidats.Any(candidat => candidat.IdEntreprise == idEntreprise))
         {
@@ -214,13 +215,14 @@ public class DossierDaoService : IDossierDaoService
     {
         ArgumentNullException.ThrowIfNull(candidat);
 
-        var dossier = await _dossiers.GetWithCandidatsAsync(refDossier, cancellationToken)
+        var dossier = await _dossiers.GetFullAsync(refDossier, cancellationToken)
             ?? throw new EntityNotFoundException(nameof(DossierDao), refDossier);
 
         var existant = dossier.Candidats.FirstOrDefault(c => c.IdCandidat == candidat.IdCandidat)
             ?? throw new EntityNotFoundException(nameof(Candidat), candidat.IdCandidat);
 
         await VerifierEntrepriseAsync(candidat.IdEntreprise, cancellationToken);
+        VerifierEntrepriseAcheteuse(dossier, candidat.IdEntreprise);
 
         if (dossier.Candidats.Any(c => c.IdCandidat != candidat.IdCandidat
             && c.IdEntreprise == candidat.IdEntreprise))
@@ -331,6 +333,20 @@ public class DossierDaoService : IDossierDaoService
         if (await _unitOfWork.Entreprises.GetByIdAsync(idEntreprise, cancellationToken) is null)
         {
             throw new EntityNotFoundException(nameof(Entreprise), idEntreprise);
+        }
+    }
+
+    /// <summary>
+    /// Un candidat doit être l'une des entreprises ayant acheté le cahier des charges
+    /// du dossier (les acheteurs du DAO).
+    /// </summary>
+    private static void VerifierEntrepriseAcheteuse(DossierDao dossier, int idEntreprise)
+    {
+        if (!dossier.Acheteurs.Any(acheteur => acheteur.IdEntreprise == idEntreprise))
+        {
+            throw new DomainException(
+                "Le candidat doit être l'une des entreprises ayant acheté le cahier des charges "
+                + $"du dossier « {dossier.RefDossier} ».");
         }
     }
 }
