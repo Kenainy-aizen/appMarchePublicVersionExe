@@ -38,4 +38,10 @@ public interface ISuiviExecutionService
 
     /// <summary>Clôture le marché.</summary>
     Task CloturerAsync(string refMarche, DateOnly dateCloture, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Rouvre un marché clôturé (déclôture). Opération réservée à l'administrateur PRMP,
+    /// tracée dans l'historique avec le motif saisi.
+    /// </summary>
+    Task DecloturerAsync(string refMarche, string motif, CancellationToken cancellationToken = default);
 }

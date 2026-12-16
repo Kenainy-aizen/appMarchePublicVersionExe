@@ -1,0 +1,39 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dlg="using:SIGMPOffline.Desktop.ViewModels.Dialogs"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="300"
+        x:Class="SIGMPOffline.Desktop.Views.Dialogs.DeclotureDialogWindow"
+        x:DataType="dlg:DeclotureDialogViewModel"
+        Title="{Binding Titre}"
+        Width="500" SizeToContent="Height"
+        CanResize="False" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+
+    <StackPanel Margin="22" Spacing="16">
+        <TextBlock Classes="dialog-title" Text="{Binding Titre}" />
+
+        <Border Classes="panel">
+            <TextBlock Text="{Binding Avertissement}" TextWrapping="Wrap" />
+        </Border>
+
+        <StackPanel Spacing="6">
+            <TextBlock Classes="field-label">Motif de la déclôture <Run Foreground="{DynamicResource DangerBrush}">*</Run></TextBlock>
+            <TextBox Text="{Binding Motif}"
+                     AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70"
+                     PlaceholderText="Expliquez pourquoi la clôture doit être annulée…" />
+        </StackPanel>
+
+        <Border Classes="error" IsVisible="{Binding Erreur, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Text="{Binding Erreur}" TextWrapping="Wrap" />
+        </Border>
+
+        <Border Classes="divider" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <Button Content="Annuler" Command="{Binding AnnulerCommand}" Classes="ghost" />
+            <Button Content="Rouvrir le marché" Command="{Binding ValiderCommand}" Classes="accent" />
+        </StackPanel>
+    </StackPanel>
+</Window>

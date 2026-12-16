@@ -58,7 +58,7 @@ Fenêtre unique avec **menu latéral**, une page par module :
 3. **Entreprises** — référentiel unique partagé par les provinces : recherche par raison sociale, STAT, NIF, email ou téléphone ; création, modification et suppression contrôlée par les usages.
 4. **DAO & Attribution** — liste des dossiers avec compteurs, ouverture du détail, candidats et acheteurs DAO numérotés. Les entreprises sont choisies dans le référentiel et peuvent y être créées sans quitter la saisie ; les coordonnées (téléphone, email) sont affichées en lecture seule.
 5. **Marchés** — liste des marchés avec compteurs, ouverture du détail et éléments du bordereau. Les unités se choisissent dans une liste, le bordereau s'exporte en Excel et les lignes peuvent être importées depuis un classeur XLSX (premier onglet : Libellé, Prix unitaire, Quantité, Unité) avec aperçu et validation. Modèle : [Bordereau-Marche-Exemple.xlsx](docs/exemples/Bordereau-Marche-Exemple.xlsx).
-6. **Suivi d'exécution** — liste des marchés suivis, ouverture du détail, OS, TEF, avenants, réceptions et clôture.
+6. **Suivi d'exécution** — liste des marchés suivis, ouverture du détail, OS, TEF, avenants, réceptions et clôture. Un administrateur peut rouvrir un marché clôturé (déclôture) avec un motif obligatoire : la clôture est annulée, le statut est recalculé à partir des dates de suivi conservées et l'opération est tracée dans l'historique.
 7. **Sauvegarde (administrateur PRMP)** — export/restauration du fichier SQLite (clé USB).
 
 ### Mode lecture seule
@@ -208,7 +208,8 @@ dotnet ef database update --project src/SIGMPOffline.Data --startup-project src/
    du bordereau) + recalcul du montant HT.*
 5. **Suivi d'Exécution** *(cœur)* — liste avec compteurs des marchés en retard et clôturés,
    puis détail du suivi : TEF, Ordre de Service, avenants, réceptions et clôture.
-   *Saisies en fenêtres modales ; CRUD complet des avenants ; statut calculé.*
+   *Saisies en fenêtres modales ; CRUD complet des avenants ; statut calculé.
+   Déclôture réservée à l'administrateur, avec motif obligatoire et trace dans l'historique.*
 6. **Tableau de bord** — KPI d'exécution, filtres par exercice,
    statut et période, alertes cliquables vers le suivi, répartition par statut
    et échéances des trois prochains mois.

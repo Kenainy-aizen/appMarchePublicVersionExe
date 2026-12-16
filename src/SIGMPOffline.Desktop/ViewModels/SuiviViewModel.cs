@@ -18,6 +18,7 @@ public partial class SuiviViewModel : PageViewModelBase
 {
     private readonly IScopeRunner _scopeRunner;
     private readonly IDialogService _dialogues;
+    private readonly IAuthService? _auth;
 
     // Un seul chargement de situation à la fois : évite deux lectures concurrentes.
     private readonly SemaphoreSlim _chargementSituation = new(1, 1);
@@ -25,11 +26,21 @@ public partial class SuiviViewModel : PageViewModelBase
     public SuiviViewModel(
         IScopeRunner scopeRunner,
         IDialogService dialogues,
-        ModeLectureService modeLecture)
+        ModeLectureService modeLecture,
+        IAuthService? auth = null)
         : base(modeLecture)
     {
         _scopeRunner = scopeRunner ?? throw new ArgumentNullException(nameof(scopeRunner));
         _dialogues = dialogues ?? throw new ArgumentNullException(nameof(dialogues));
+        _auth = auth;
+
+        modeLecture.PropertyChanged += (_, evenement) =>
+        {
+            if (evenement.PropertyName == nameof(ModeLectureService.EstActif))
+            {
+                OnPropertyChanged(nameof(PeutDecloturer));
+            }
+        };
     }
 
     /// <inheritdoc />
@@ -72,6 +83,7 @@ public partial class SuiviViewModel : PageViewModelBase
     [NotifyPropertyChangedFor(nameof(AUnMarche))]
     [NotifyPropertyChangedFor(nameof(PeutModifier))]
     [NotifyPropertyChangedFor(nameof(PeutAgir))]
+    [NotifyPropertyChangedFor(nameof(PeutDecloturer))]
     [NotifyPropertyChangedFor(nameof(TitreDetailMarche))]
     private Marche? _marcheSelectionne;
 
@@ -88,6 +100,7 @@ public partial class SuiviViewModel : PageViewModelBase
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PeutModifier))]
     [NotifyPropertyChangedFor(nameof(PeutAgir))]
+    [NotifyPropertyChangedFor(nameof(PeutDecloturer))]
     private SituationMarche? _situation;
 
     [ObservableProperty] private string? _message;
@@ -106,6 +119,18 @@ public partial class SuiviViewModel : PageViewModelBase
     public override bool PeutModifier => base.PeutModifier
         && MarcheSelectionne is not null
         && Situation is { EstCloture: false };
+
+    /// <summary>Vrai si le compte connecté est administrateur PRMP.</summary>
+    public bool EstAdministrateur => _auth?.EstAdministrateur == true;
+
+    /// <summary>
+    /// Vrai si le marché sélectionné est clôturé et si l'utilisateur est administrateur :
+    /// seule cette combinaison autorise la déclôture.
+    /// </summary>
+    public bool PeutDecloturer => base.PeutModifier
+        && EstAdministrateur
+        && MarcheSelectionne is not null
+        && Situation is { EstCloture: true };
 
     /// <summary>Nombre de marchés suivis.</summary>
     public int NombreMarches => Marches.Count;
@@ -367,6 +392,27 @@ public partial class SuiviViewModel : PageViewModelBase
             "Marché clôturé.");
     }
 
+    [RelayCommand]
+    private async Task Decloturer()
+    {
+        if (!PeutDecloturer || MarcheSelectionne is null)
+        {
+            return;
+        }
+
+        var refMarche = MarcheSelectionne.RefMarche;
+        var dialogue = new DeclotureDialogViewModel(refMarche);
+        if (!await _dialogues.AfficherAsync(dialogue))
+        {
+            return;
+        }
+
+        await ExecuterAsync(
+            () => _scopeRunner.ExecuterAsync<ISuiviExecutionService>(
+                service => service.DecloturerAsync(refMarche, dialogue.VersMotif())),
+            "Marché rouvert.");
+    }
+
     // ---------- Avenants ----------
 
     [RelayCommand]
@@ -567,6 +613,8 @@ public partial class SuiviViewModel : PageViewModelBase
             }
 
             Situation = nouvelleSituation;
+            _situations[refMarche] = nouvelleSituation;
+            NotifierCompteurs();
             Avenants.Clear();
             foreach (var avenant in marche.Avenants.OrderByDescending(a => a.DateAvenant))
             {

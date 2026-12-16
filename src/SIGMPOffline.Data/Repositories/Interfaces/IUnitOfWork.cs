@@ -1,4 +1,5 @@
 using SIGMPOffline.Data.Repositories.Interfaces;
+using SIGMPOffline.Domain.Entities;
 
 namespace SIGMPOffline.Data.Repositories.Interfaces;
 
@@ -30,6 +31,12 @@ public interface IUnitOfWork : IAsyncDisposable
     /// pour repartir d'un suivi vierge et éviter toute fuite de données entre provinces.
     /// </summary>
     void DetacherTout();
+
+    /// <summary>
+    /// Ajoute une entrée au journal d'audit. L'écriture est persistée par le prochain
+    /// <see cref="SaveChangesAsync"/>, dans la même transaction que les données métier.
+    /// </summary>
+    void AjouterHistorique(HistoriqueEvenement evenement);
 
     /// <summary>Persiste les changements en attente.</summary>
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

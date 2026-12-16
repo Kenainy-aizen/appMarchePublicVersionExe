@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using SIGMPOffline.Data.Repositories.Impl;
 using SIGMPOffline.Data.Repositories.Interfaces;
+using SIGMPOffline.Domain.Entities;
 
 namespace SIGMPOffline.Data.Repositories;
 
@@ -43,6 +44,13 @@ public class UnitOfWork : IUnitOfWork
 
     /// <inheritdoc />
     public void DetacherTout() => _context.ChangeTracker.Clear();
+
+    /// <inheritdoc />
+    public void AjouterHistorique(HistoriqueEvenement evenement)
+    {
+        ArgumentNullException.ThrowIfNull(evenement);
+        _context.HistoriqueEvenements.Add(evenement);
+    }
 
     /// <inheritdoc />
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)

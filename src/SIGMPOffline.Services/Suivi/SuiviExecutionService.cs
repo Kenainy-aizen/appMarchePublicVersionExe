@@ -1,3 +1,4 @@
+using System.Globalization;
 using SIGMPOffline.Data.Repositories.Interfaces;
 using SIGMPOffline.Domain.Common;
 using SIGMPOffline.Domain.Entities;
@@ -10,13 +11,18 @@ namespace SIGMPOffline.Services.Suivi;
 /// <inheritdoc />
 public class SuiviExecutionService : ISuiviExecutionService
 {
+    /// <summary>Longueur maximale admise pour le motif d'une déclôture.</summary>
+    public const int LongueurMaxMotifDecloture = 500;
+
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMarcheRepository _marches;
+    private readonly IAuthService? _auth;
 
-    public SuiviExecutionService(IUnitOfWork unitOfWork)
+    public SuiviExecutionService(IUnitOfWork unitOfWork, IAuthService? auth = null)
     {
         _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
         _marches = unitOfWork.Marches;
+        _auth = auth;
     }
 
     /// <inheritdoc />
@@ -213,6 +219,95 @@ public class SuiviExecutionService : ISuiviExecutionService
 
         _marches.Update(marche);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task DecloturerAsync(
+        string refMarche,
+        string motif,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(motif))
+        {
+            throw new DomainException("Le motif de la déclôture est obligatoire.");
+        }
+
+        var motifNettoye = motif.Trim();
+        if (motifNettoye.Length > LongueurMaxMotifDecloture)
+        {
+            throw new DomainException(
+                $"Le motif de la déclôture ne peut pas dépasser {LongueurMaxMotifDecloture} caractères.");
+        }
+
+        if (_auth?.EstAdministrateur != true)
+        {
+            throw new DomainException("La déclôture d'un marché est réservée à l'administrateur PRMP.");
+        }
+
+        var marche = await ChargerMarcheAsync(refMarche, cancellationToken);
+
+        if (marche.StatutExecution == StatutExecution.Resilie)
+        {
+            throw new DomainException("Un marché résilié ne peut pas être déclôturé.");
+        }
+
+        if (marche.StatutExecution == StatutExecution.Annule)
+        {
+            throw new DomainException("Un marché annulé ne peut pas être déclôturé.");
+        }
+
+        if (marche.StatutExecution != StatutExecution.Cloture || marche.Suivi?.EstCloture != true)
+        {
+            throw new DomainException("Ce marché n'est pas clôturé et ne peut pas être rouvert.");
+        }
+
+        var suivi = marche.Suivi!;
+        var ancienneDateCloture = suivi.DateCloture;
+
+        suivi.EstCloture = false;
+        suivi.DateCloture = null;
+        marche.StatutExecution = CalculerStatutApresReouverture(suivi);
+
+        var utilisateur = _auth?.UtilisateurActif;
+        var province = _auth?.ProvinceActive;
+        var detail = $"Motif : {motifNettoye} — Ancienne date de clôture : "
+            + (ancienneDateCloture is DateOnly date
+                ? date.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)
+                : "inconnue");
+
+        _unitOfWork.AjouterHistorique(new HistoriqueEvenement
+        {
+            DateEvenement = DateTime.Now,
+            IdUtilisateur = utilisateur?.IdUtilisateur,
+            NomUtilisateur = utilisateur?.NomUtilisateur ?? "Utilisateur inconnu",
+            IdProvince = province?.IdProvince ?? marche.IdProvince,
+            NomProvince = province?.NomProvince,
+            Action = "Déclôture du marché",
+            TypeEntite = nameof(Marche),
+            ReferenceEntite = refMarche,
+            Detail = detail
+        });
+
+        _marches.Update(marche);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>Recalcule le statut d'exécution à partir des dates de suivi conservées.</summary>
+    private static StatutExecution CalculerStatutApresReouverture(SuiviExecution suivi)
+    {
+        if (suivi.DateReceptionDefinitive is not null)
+        {
+            return StatutExecution.ReceptionDefinitive;
+        }
+
+        if (suivi.DateReceptionProvisoire is not null)
+        {
+            return StatutExecution.ReceptionProvisoire;
+        }
+
+        return suivi.DateOS is not null
+            ? StatutExecution.EnCours
+            : StatutExecution.NonDemarre;
     }
 
     private async Task MettreAJourReceptionAsync(

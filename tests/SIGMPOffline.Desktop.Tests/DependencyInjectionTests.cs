@@ -25,5 +25,6 @@ public class DependencyInjectionTests
         Assert.NotNull(provider.GetRequiredService<IAuthService>());
         Assert.NotNull(provider.GetRequiredService<DashboardViewModel>());
         Assert.NotNull(provider.GetRequiredService<BackupViewModel>());
+        Assert.NotNull(provider.GetRequiredService<SuiviViewModel>());
     }
 }
