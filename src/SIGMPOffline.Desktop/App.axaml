@@ -16,6 +16,7 @@
             <conv:PpmMontantTotalConverter x:Key="PpmMontantTotal" />
             <conv:EnumDansConverter x:Key="EnumDans" />
             <conv:LargeurTableauConverter x:Key="LargeurTableau" />
+            <conv:NombreNullableConverter x:Key="NombreNullable" />
         </ResourceDictionary>
     </Application.Resources>
 

@@ -40,12 +40,12 @@
 
             <TextBlock Classes="field-label" Grid.Row="4" Grid.Column="0">Coût du cahier des charges (Ar)</TextBlock>
             <NumericUpDown Grid.Row="4" Grid.Column="1"
-                           Value="{Binding CoutCahierCharges}"
+                           Value="{Binding CoutCahierCharges, Converter={StaticResource NombreNullable}}"
                            Minimum="0" FormatString="N0" ShowButtonSpinner="False" />
 
             <TextBlock Classes="field-label" Grid.Row="5" Grid.Column="0">Montant de la caution (Ar)</TextBlock>
             <NumericUpDown Grid.Row="5" Grid.Column="1"
-                           Value="{Binding MontantCaution}"
+                           Value="{Binding MontantCaution, Converter={StaticResource NombreNullable}}"
                            Minimum="0" FormatString="N0" ShowButtonSpinner="False" />
         </Grid>
 

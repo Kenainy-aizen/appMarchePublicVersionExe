@@ -78,7 +78,7 @@ public partial class PpmEnteteDialogViewModel : DialogViewModelBase
     }
 
     [ObservableProperty] private string _numPPM;
-    [ObservableProperty] private decimal _anneeExercice;
+    [ObservableProperty] private int? _anneeExercice;
     [ObservableProperty] private string _autoriteContractante;
     [ObservableProperty] private DateTimeOffset? _dateElaboration;
     [ObservableProperty] private DateTimeOffset? _dateDerniereMAJ;
@@ -88,7 +88,7 @@ public partial class PpmEnteteDialogViewModel : DialogViewModelBase
     public PpmEntete VersEntite() => new()
     {
         NumPPM = NumPPM.Trim(),
-        AnneeExercice = (int)AnneeExercice,
+        AnneeExercice = AnneeExercice ?? 0,
         AutoriteContractante = AutoriteContractante.Trim(),
         DateElaboration = DateOnly.FromDateTime(DateElaboration?.DateTime ?? DateTime.Today),
         NumDerniereMAJ = NumeroMiseAJourAffiche == "—" ? null : NumeroMiseAJourAffiche,
@@ -121,7 +121,13 @@ public partial class PpmEnteteDialogViewModel : DialogViewModelBase
             return false;
         }
 
-        if (AnneeExercice < 2000 || AnneeExercice > 2100)
+        if (AnneeExercice is null)
+        {
+            Erreur = "L'exercice budgétaire est obligatoire.";
+            return false;
+        }
+
+        if (AnneeExercice.Value < 2000 || AnneeExercice.Value > 2100)
         {
             Erreur = "L'exercice budgétaire doit être compris entre 2000 et 2100.";
             return false;

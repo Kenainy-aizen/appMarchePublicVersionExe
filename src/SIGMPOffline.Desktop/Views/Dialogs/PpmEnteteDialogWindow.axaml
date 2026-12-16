@@ -31,7 +31,7 @@
                 <TextBlock Classes="field-label" Grid.Row="1" Grid.Column="0"
                            VerticalAlignment="Center">Exercice budgétaire <Run Foreground="{DynamicResource DangerBrush}">*</Run></TextBlock>
                 <NumericUpDown Grid.Row="1" Grid.Column="1"
-                               Value="{Binding AnneeExercice}"
+                               Value="{Binding AnneeExercice, Converter={StaticResource NombreNullable}, ConverterParameter=Obligatoire}"
                                IsEnabled="{Binding AnneeModifiable}"
                                Minimum="2000" Maximum="2100"
                                FormatString="0" ShowButtonSpinner="False"

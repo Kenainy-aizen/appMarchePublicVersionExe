@@ -143,7 +143,8 @@
                                     <Grid ColumnDefinitions="*,190,Auto" ColumnSpacing="8" Margin="0,0,0,8">
                                         <TextBox Grid.Column="0" Text="{Binding Service}"
                                                  PlaceholderText="Nom du service" />
-                                        <NumericUpDown Grid.Column="1" Value="{Binding Montant}"
+                                        <NumericUpDown Grid.Column="1"
+                                                       Value="{Binding Montant, Converter={StaticResource NombreNullable}, ConverterParameter=Obligatoire}"
                                                        Minimum="0" FormatString="N0" ShowButtonSpinner="False" />
                                         <Button Grid.Column="2" Classes="icon row-action delete"
                                                 ToolTip.Tip="Retirer ce service"
@@ -163,7 +164,7 @@
                         <TextBlock Classes="field-label" Grid.Row="0" Grid.Column="0"
                                    VerticalAlignment="Center">Montant estimatif (Ar)</TextBlock>
                         <NumericUpDown Grid.Row="0" Grid.Column="1"
-                                       Value="{Binding MontantEstimatif}"
+                                       Value="{Binding MontantEstimatif, Converter={StaticResource NombreNullable}, ConverterParameter=Obligatoire}"
                                        IsEnabled="{Binding MontantSaisissable}"
                                        Minimum="0" FormatString="N0" ShowButtonSpinner="False"
                                        HorizontalAlignment="Stretch" />

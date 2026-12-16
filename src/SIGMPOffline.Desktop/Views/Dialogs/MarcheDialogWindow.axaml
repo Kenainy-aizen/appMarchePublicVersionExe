@@ -42,12 +42,12 @@
 
             <TextBlock Classes="field-label" Grid.Row="4" Grid.Column="0">Montant HT (Ar)</TextBlock>
             <NumericUpDown Grid.Row="4" Grid.Column="1"
-                           Value="{Binding MontantHT}"
+                           Value="{Binding MontantHT, Converter={StaticResource NombreNullable}, ConverterParameter=Obligatoire}"
                            Minimum="0" FormatString="N0" ShowButtonSpinner="False" />
 
             <TextBlock Classes="field-label" Grid.Row="5" Grid.Column="0">Délai d'exécution (jours)</TextBlock>
             <NumericUpDown Grid.Row="5" Grid.Column="1"
-                           Value="{Binding DelaiExecutionJours}"
+                           Value="{Binding DelaiExecutionJours, Converter={StaticResource NombreNullable}, ConverterParameter=Obligatoire}"
                            Minimum="0" FormatString="N0" ShowButtonSpinner="False" />
         </Grid>
 

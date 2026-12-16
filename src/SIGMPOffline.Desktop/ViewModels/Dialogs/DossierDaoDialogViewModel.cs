@@ -47,8 +47,8 @@ public partial class DossierDaoDialogViewModel : DialogViewModelBase
     [ObservableProperty] private string _refDossier;
     [ObservableProperty] private string _objetDossier;
     [ObservableProperty] private DateTimeOffset? _dateCreation;
-    [ObservableProperty] private decimal _coutCahierCharges;
-    [ObservableProperty] private decimal _montantCaution;
+    [ObservableProperty] private decimal? _coutCahierCharges;
+    [ObservableProperty] private decimal? _montantCaution;
     [ObservableProperty] private OptionLignePpm? _ligneSelectionnee;
     [ObservableProperty] private string? _erreur;
 
@@ -59,8 +59,8 @@ public partial class DossierDaoDialogViewModel : DialogViewModelBase
         NumPPMDetail = LigneSelectionnee?.NumPPMDetail ?? string.Empty,
         DateCreation = (DateCreation ?? DateTimeOffset.Now).Date,
         ObjetDossier = ObjetDossier.Trim(),
-        CoutCahierCharges = CoutCahierCharges,
-        MontantCaution = MontantCaution
+        CoutCahierCharges = CoutCahierCharges ?? 0m,
+        MontantCaution = MontantCaution ?? 0m
     };
 
     /// <inheritdoc />
@@ -90,7 +90,7 @@ public partial class DossierDaoDialogViewModel : DialogViewModelBase
             return false;
         }
 
-        if (CoutCahierCharges < 0 || MontantCaution < 0)
+        if ((CoutCahierCharges ?? 0m) < 0 || (MontantCaution ?? 0m) < 0)
         {
             Erreur = "Les montants ne peuvent pas être négatifs.";
             return false;

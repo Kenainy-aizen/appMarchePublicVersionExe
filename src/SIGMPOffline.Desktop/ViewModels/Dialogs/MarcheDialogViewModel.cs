@@ -57,8 +57,8 @@ public partial class MarcheDialogViewModel : DialogViewModelBase
 
     [ObservableProperty] private string _refMarche;
     [ObservableProperty] private string _objetMarche;
-    [ObservableProperty] private decimal _montantHT;
-    [ObservableProperty] private int _delaiExecutionJours;
+    [ObservableProperty] private decimal? _montantHT;
+    [ObservableProperty] private int? _delaiExecutionJours;
     [ObservableProperty] private OptionDossier? _dossierSelectionne;
     [ObservableProperty] private OptionTitulaire? _titulaireSelectionne;
     [ObservableProperty] private string? _erreur;
@@ -72,8 +72,8 @@ public partial class MarcheDialogViewModel : DialogViewModelBase
         RefMarche = RefMarche.Trim(),
         RefDossier = DossierSelectionne?.RefDossier ?? string.Empty,
         ObjetMarche = ObjetMarche.Trim(),
-        MontantHT = MontantHT,
-        DelaiExecutionJours = DelaiExecutionJours,
+        MontantHT = MontantHT ?? 0m,
+        DelaiExecutionJours = DelaiExecutionJours ?? 0,
         IdEntrepriseTitulaire = TitulaireSelectionne is { IdEntreprise: > 0 } titulaire
             ? titulaire.IdEntreprise
             : null
@@ -121,13 +121,25 @@ public partial class MarcheDialogViewModel : DialogViewModelBase
             return false;
         }
 
-        if (MontantHT < 0)
+        if (MontantHT is null)
+        {
+            Erreur = "Le montant HT est obligatoire.";
+            return false;
+        }
+
+        if (DelaiExecutionJours is null)
+        {
+            Erreur = "Le délai d'exécution est obligatoire.";
+            return false;
+        }
+
+        if (MontantHT.Value < 0)
         {
             Erreur = "Le montant HT ne peut pas être négatif.";
             return false;
         }
 
-        if (DelaiExecutionJours < 0)
+        if (DelaiExecutionJours.Value < 0)
         {
             Erreur = "Le délai d'exécution ne peut pas être négatif.";
             return false;

@@ -31,8 +31,8 @@ public partial class AvenantDialogViewModel : DialogViewModelBase
 
     [ObservableProperty] private string _numAvenant;
     [ObservableProperty] private string? _motif;
-    [ObservableProperty] private decimal _variationMontant;
-    [ObservableProperty] private int _prolongationJours;
+    [ObservableProperty] private decimal? _variationMontant;
+    [ObservableProperty] private int? _prolongationJours;
     [ObservableProperty] private DateTimeOffset? _dateAvenant;
     [ObservableProperty] private string? _erreur;
 
@@ -42,8 +42,8 @@ public partial class AvenantDialogViewModel : DialogViewModelBase
         IdAvenant = IdAvenant,
         NumAvenant = NumAvenant.Trim(),
         Motif = string.IsNullOrWhiteSpace(Motif) ? null : Motif.Trim(),
-        VariationMontant = VariationMontant,
-        ProlongationDelaiJours = ProlongationJours,
+        VariationMontant = VariationMontant ?? 0m,
+        ProlongationDelaiJours = ProlongationJours ?? 0,
         DateAvenant = DateAvenant is DateTimeOffset date
             ? DateOnly.FromDateTime(date.DateTime)
             : DateOnly.FromDateTime(DateTime.Today)

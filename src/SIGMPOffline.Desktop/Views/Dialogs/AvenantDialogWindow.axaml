@@ -33,12 +33,12 @@
 
             <TextBlock Classes="field-label" Grid.Row="3" Grid.Column="0">Variation du montant (Ar)</TextBlock>
             <NumericUpDown Grid.Row="3" Grid.Column="1"
-                           Value="{Binding VariationMontant}"
+                           Value="{Binding VariationMontant, Converter={StaticResource NombreNullable}}"
                            FormatString="N0" ShowButtonSpinner="False" />
 
             <TextBlock Classes="field-label" Grid.Row="4" Grid.Column="0">Prolongation du délai (jours)</TextBlock>
             <NumericUpDown Grid.Row="4" Grid.Column="1"
-                           Value="{Binding ProlongationJours}"
+                           Value="{Binding ProlongationJours, Converter={StaticResource NombreNullable}}"
                            FormatString="N0" ShowButtonSpinner="False" />
         </Grid>
 

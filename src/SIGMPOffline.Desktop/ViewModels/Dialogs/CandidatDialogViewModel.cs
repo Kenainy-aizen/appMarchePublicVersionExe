@@ -47,7 +47,7 @@ public partial class CandidatDialogViewModel : DialogViewModelBase
     public bool PeutCreerEntreprise => CreerEntrepriseAsync is not null;
 
     [ObservableProperty] private Entreprise? _entrepriseSelectionnee;
-    [ObservableProperty] private decimal _montantOffre;
+    [ObservableProperty] private decimal? _montantOffre;
     [ObservableProperty] private string _rechercheEntreprise = string.Empty;
     [ObservableProperty] private string? _erreur;
 
@@ -137,7 +137,7 @@ public partial class CandidatDialogViewModel : DialogViewModelBase
     {
         IdCandidat = IdCandidat,
         IdEntreprise = EntrepriseSelectionnee?.IdEntreprise ?? 0,
-        MontantOffre = MontantOffre,
+        MontantOffre = MontantOffre ?? 0m,
         EstRetenu = _estRetenu
     };
 
@@ -150,7 +150,13 @@ public partial class CandidatDialogViewModel : DialogViewModelBase
             return false;
         }
 
-        if (MontantOffre < 0)
+        if (MontantOffre is null)
+        {
+            Erreur = "Le montant de l'offre est obligatoire.";
+            return false;
+        }
+
+        if (MontantOffre.Value < 0)
         {
             Erreur = "Le montant de l'offre ne peut pas être négatif.";
             return false;

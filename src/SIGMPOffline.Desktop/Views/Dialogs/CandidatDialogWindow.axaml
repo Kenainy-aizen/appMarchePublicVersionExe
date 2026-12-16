@@ -60,7 +60,7 @@
               RowSpacing="12" ColumnSpacing="12">
             <TextBlock Classes="field-label" Grid.Row="0" Grid.Column="0">Montant de l'offre (Ar)</TextBlock>
             <NumericUpDown Grid.Row="0" Grid.Column="1"
-                           Value="{Binding MontantOffre}"
+                           Value="{Binding MontantOffre, Converter={StaticResource NombreNullable}, ConverterParameter=Obligatoire}"
                            Minimum="0" FormatString="N0" ShowButtonSpinner="False" />
         </Grid>
 

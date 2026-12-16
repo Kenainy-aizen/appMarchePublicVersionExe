@@ -76,7 +76,7 @@ public partial class PpmDetailDialogViewModel : DialogViewModelBase
 
     [ObservableProperty] private string _numPPMDetail;
     [ObservableProperty] private string _objetProjet;
-    [ObservableProperty] private decimal _montantEstimatif;
+    [ObservableProperty] private decimal? _montantEstimatif;
     [ObservableProperty] private string? _sourceFinancement;
     [ObservableProperty] private string? _comptes;
     [ObservableProperty] private string? _responsableProcedure;
@@ -103,14 +103,16 @@ public partial class PpmDetailDialogViewModel : DialogViewModelBase
     public PpmDetail VersEntite()
     {
         var beneficiaires = Beneficiaires
-            .Select(b => new PpmBeneficiaire { Service = b.Service.Trim(), Montant = b.Montant })
+            .Select(b => new PpmBeneficiaire { Service = b.Service.Trim(), Montant = b.Montant ?? 0m })
             .ToList();
 
         return new PpmDetail
         {
             NumPPMDetail = NumPPMDetail.Trim(),
             ObjetProjet = ObjetProjet.Trim(),
-            MontantEstimatif = beneficiaires.Count > 0 ? beneficiaires.Sum(b => b.Montant) : MontantEstimatif,
+            MontantEstimatif = beneficiaires.Count > 0
+                ? beneficiaires.Sum(b => b.Montant)
+                : MontantEstimatif ?? 0m,
             SourceFinancement = Nettoyer(SourceFinancement),
             Comptes = Nettoyer(Comptes),
             ResponsableProcedure = Nettoyer(ResponsableProcedure),
@@ -144,13 +146,23 @@ public partial class PpmDetailDialogViewModel : DialogViewModelBase
             return false;
         }
 
-        if (MontantEstimatif < 0)
+        var montantEstime = Beneficiaires.Count > 0
+            ? Beneficiaires.Sum(b => b.Montant ?? 0m)
+            : MontantEstimatif;
+
+        if (montantEstime is null)
+        {
+            Erreur = "Le montant estimatif est obligatoire.";
+            return false;
+        }
+
+        if (montantEstime.Value < 0)
         {
             Erreur = "Le montant estimatif ne peut pas être négatif.";
             return false;
         }
 
-        if (MontantEstimatif != decimal.Truncate(MontantEstimatif))
+        if (montantEstime.Value != decimal.Truncate(montantEstime.Value))
         {
             Erreur = "Le montant estimatif doit être un nombre entier en Ariary.";
             return false;
@@ -181,7 +193,14 @@ public partial class PpmDetailDialogViewModel : DialogViewModelBase
                 return false;
             }
 
-            if (beneficiaire.Montant < 0 || beneficiaire.Montant != decimal.Truncate(beneficiaire.Montant))
+            if (beneficiaire.Montant is null)
+            {
+                Erreur = "Le montant du service bénéficiaire est obligatoire.";
+                return false;
+            }
+
+            var montantBeneficiaire = beneficiaire.Montant.Value;
+            if (montantBeneficiaire < 0 || montantBeneficiaire != decimal.Truncate(montantBeneficiaire))
             {
                 Erreur = "Le montant d'un service bénéficiaire doit être un entier positif en Ariary.";
                 return false;
@@ -192,19 +211,22 @@ public partial class PpmDetailDialogViewModel : DialogViewModelBase
         return true;
     }
 
-    private BeneficiaireEditionViewModel NouvelleLigneBeneficiaire(string service, decimal montant)
+    private BeneficiaireEditionViewModel NouvelleLigneBeneficiaire(string service, decimal? montant)
     {
         var ligne = new BeneficiaireEditionViewModel(service, montant, retiree => Beneficiaires.Remove(retiree));
         ligne.PropertyChanged += (_, _) => ActualiserMontant();
         return ligne;
     }
 
-    /// <summary>Avec des services bénéficiaires, le montant de la ligne est leur somme.</summary>
+    /// <summary>
+    /// Avec des services bénéficiaires, le montant de la ligne est leur somme.
+    /// Un service dont le montant est vide est ignoré dans le calcul.
+    /// </summary>
     private void ActualiserMontant()
     {
         if (Beneficiaires.Count > 0)
         {
-            MontantEstimatif = Beneficiaires.Sum(b => b.Montant);
+            MontantEstimatif = Beneficiaires.Sum(b => b.Montant ?? 0m);
         }
 
         OnPropertyChanged(nameof(MontantSaisissable));

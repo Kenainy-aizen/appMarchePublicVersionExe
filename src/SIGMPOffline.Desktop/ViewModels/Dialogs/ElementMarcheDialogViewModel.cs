@@ -37,8 +37,8 @@ public partial class ElementMarcheDialogViewModel : DialogViewModelBase
     public ObservableCollection<string> UnitesDisponibles { get; }
 
     [ObservableProperty] private string _libelle;
-    [ObservableProperty] private decimal _prixUnitaire;
-    [ObservableProperty] private decimal _quantite;
+    [ObservableProperty] private decimal? _prixUnitaire;
+    [ObservableProperty] private decimal? _quantite;
     [ObservableProperty] private string _unite;
     [ObservableProperty] private string? _erreur;
 
@@ -49,8 +49,8 @@ public partial class ElementMarcheDialogViewModel : DialogViewModelBase
         // conservé lors de la modification.
         CodeElement = _codeElementTechnique ?? string.Empty,
         Libelle = Libelle.Trim(),
-        PrixUnitaire = PrixUnitaire,
-        Quantite = Quantite,
+        PrixUnitaire = PrixUnitaire ?? 0m,
+        Quantite = Quantite ?? 0m,
         Unite = Unite.Trim()
     };
 
@@ -63,7 +63,19 @@ public partial class ElementMarcheDialogViewModel : DialogViewModelBase
             return false;
         }
 
-        if (PrixUnitaire < 0 || Quantite < 0)
+        if (PrixUnitaire is null)
+        {
+            Erreur = "Le prix unitaire est obligatoire.";
+            return false;
+        }
+
+        if (Quantite is null)
+        {
+            Erreur = "La quantité est obligatoire.";
+            return false;
+        }
+
+        if (PrixUnitaire.Value < 0 || Quantite.Value < 0)
         {
             Erreur = "Le prix unitaire et la quantité ne peuvent pas être négatifs.";
             return false;
